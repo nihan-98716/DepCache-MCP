@@ -1,0 +1,977 @@
+{
+  "benchmark_version": "1.4.4",
+  "transport": "stdio_pipes_for_fs_sqlite_and_latency_injected_rest",
+  "num_tasks": 60,
+  "num_raw_calls": 3460,
+  "strategies": {
+    "no_cache": {
+      "tasks": 60,
+      "total_calls": 692,
+      "total_reads": null,
+      "total_hits": 0,
+      "total_admissions": 0,
+      "total_admit_skips": 0,
+      "total_evictions": 0,
+      "total_stale_reads": 0,
+      "hit_rate": 0.0,
+      "admitted_hit_rate": 0.0,
+      "hit_rate_ci95": [
+        0.0,
+        0.0
+      ],
+      "stale_read_rate": 0.0,
+      "task_success_rate": 1.0,
+      "total_latency_ms": 48677.54,
+      "latency_reduction_pct": 0.0,
+      "mean_task_latency_ms": 811.29,
+      "mean_task_latency_ci95": [
+        520.2739,
+        1124.9777
+      ],
+      "median_proxy_ms": 0.0005,
+      "by_domain": {
+        "fs": {
+          "hit_rate": 0.0,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 0.0,
+          "task_success_rate": 1.0,
+          "admissions": 0,
+          "admit_skips": 0,
+          "evictions": 0,
+          "median_proxy_ms": 0.0004
+        },
+        "sqlite": {
+          "hit_rate": 0.0,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 0.0,
+          "task_success_rate": 1.0,
+          "admissions": 0,
+          "admit_skips": 0,
+          "evictions": 0,
+          "median_proxy_ms": 0.0004
+        },
+        "rest": {
+          "hit_rate": 0.0,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 0.0,
+          "task_success_rate": 1.0,
+          "admissions": 0,
+          "admit_skips": 0,
+          "evictions": 0,
+          "median_proxy_ms": 0.0012
+        }
+      },
+      "by_mode": {
+        "single_agent": {
+          "hit_rate": 0.0,
+          "latency_reduction_pct": 0.0
+        },
+        "two_agent": {
+          "hit_rate": 0.0,
+          "latency_reduction_pct": 0.0
+        }
+      }
+    },
+    "naive_ttl": {
+      "tasks": 60,
+      "total_calls": 692,
+      "total_reads": 627,
+      "total_hits": 333,
+      "total_admissions": 294,
+      "total_admit_skips": 0,
+      "total_evictions": 0,
+      "total_stale_reads": 58,
+      "hit_rate": 0.5311,
+      "admitted_hit_rate": 0.5311,
+      "hit_rate_ci95": [
+        0.5091,
+        0.5595
+      ],
+      "stale_read_rate": 0.0925,
+      "task_success_rate": 0.2,
+      "total_latency_ms": 24864.92,
+      "latency_reduction_pct": 48.92,
+      "mean_task_latency_ms": 414.42,
+      "mean_task_latency_ci95": [
+        262.8286,
+        577.7139
+      ],
+      "median_proxy_ms": 0.096,
+      "by_domain": {
+        "fs": {
+          "hit_rate": 0.4686,
+          "stale_read_rate": 0.0669,
+          "latency_reduction_pct": 4.68,
+          "task_success_rate": 0.2,
+          "admissions": 127,
+          "admit_skips": 0,
+          "evictions": 0,
+          "median_proxy_ms": 0.0966
+        },
+        "sqlite": {
+          "hit_rate": 0.5905,
+          "stale_read_rate": 0.1,
+          "latency_reduction_pct": 10.56,
+          "task_success_rate": 0.2,
+          "admissions": 86,
+          "admit_skips": 0,
+          "evictions": 0,
+          "median_proxy_ms": 0.1686
+        },
+        "rest": {
+          "hit_rate": 0.5449,
+          "stale_read_rate": 0.118,
+          "latency_reduction_pct": 49.12,
+          "task_success_rate": 0.2,
+          "admissions": 81,
+          "admit_skips": 0,
+          "evictions": 0,
+          "median_proxy_ms": 0.0694
+        }
+      },
+      "by_mode": {
+        "single_agent": {
+          "hit_rate": 0.499,
+          "latency_reduction_pct": 43.71
+        },
+        "two_agent": {
+          "hit_rate": 0.6333,
+          "latency_reduction_pct": 65.44
+        }
+      }
+    },
+    "flush_all": {
+      "tasks": 60,
+      "total_calls": 692,
+      "total_reads": 627,
+      "total_hits": 172,
+      "total_admissions": 455,
+      "total_admit_skips": 0,
+      "total_evictions": 258,
+      "total_stale_reads": 0,
+      "hit_rate": 0.2743,
+      "admitted_hit_rate": 0.2743,
+      "hit_rate_ci95": [
+        0.2653,
+        0.3272
+      ],
+      "stale_read_rate": 0.0,
+      "task_success_rate": 1.0,
+      "total_latency_ms": 32504.68,
+      "latency_reduction_pct": 33.22,
+      "mean_task_latency_ms": 541.74,
+      "mean_task_latency_ci95": [
+        344.9896,
+        754.7551
+      ],
+      "median_proxy_ms": 0.0796,
+      "by_domain": {
+        "fs": {
+          "hit_rate": 0.2218,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": -16.55,
+          "task_success_rate": 1.0,
+          "admissions": 186,
+          "admit_skips": 0,
+          "evictions": 96,
+          "median_proxy_ms": 0.1008
+        },
+        "sqlite": {
+          "hit_rate": 0.2571,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 12.11,
+          "task_success_rate": 1.0,
+          "admissions": 156,
+          "admit_skips": 0,
+          "evictions": 100,
+          "median_proxy_ms": 0.0448
+        },
+        "rest": {
+          "hit_rate": 0.3652,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 33.39,
+          "task_success_rate": 1.0,
+          "admissions": 113,
+          "admit_skips": 0,
+          "evictions": 62,
+          "median_proxy_ms": 0.0796
+        }
+      },
+      "by_mode": {
+        "single_agent": {
+          "hit_rate": 0.2453,
+          "latency_reduction_pct": 29.61
+        },
+        "two_agent": {
+          "hit_rate": 0.3667,
+          "latency_reduction_pct": 44.7
+        }
+      }
+    },
+    "depcache": {
+      "tasks": 60,
+      "total_calls": 692,
+      "total_reads": 627,
+      "total_hits": 285,
+      "total_admissions": 342,
+      "total_admit_skips": 0,
+      "total_evictions": 96,
+      "total_stale_reads": 0,
+      "hit_rate": 0.4545,
+      "admitted_hit_rate": 0.4545,
+      "hit_rate_ci95": [
+        0.4398,
+        0.4805
+      ],
+      "stale_read_rate": 0.0,
+      "task_success_rate": 1.0,
+      "total_latency_ms": 28725.67,
+      "latency_reduction_pct": 40.99,
+      "mean_task_latency_ms": 478.76,
+      "mean_task_latency_ci95": [
+        302.4259,
+        665.6203
+      ],
+      "median_proxy_ms": 0.0807,
+      "by_domain": {
+        "fs": {
+          "hit_rate": 0.4017,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": -1.96,
+          "task_success_rate": 1.0,
+          "admissions": 143,
+          "admit_skips": 0,
+          "evictions": 38,
+          "median_proxy_ms": 0.1011
+        },
+        "sqlite": {
+          "hit_rate": 0.5143,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 24.79,
+          "task_success_rate": 1.0,
+          "admissions": 102,
+          "admit_skips": 0,
+          "evictions": 16,
+          "median_proxy_ms": 0.048
+        },
+        "rest": {
+          "hit_rate": 0.4551,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 41.12,
+          "task_success_rate": 1.0,
+          "admissions": 97,
+          "admit_skips": 0,
+          "evictions": 42,
+          "median_proxy_ms": 0.0807
+        }
+      },
+      "by_mode": {
+        "single_agent": {
+          "hit_rate": 0.4298,
+          "latency_reduction_pct": 36.6
+        },
+        "two_agent": {
+          "hit_rate": 0.5333,
+          "latency_reduction_pct": 54.93
+        }
+      }
+    },
+    "depcache_adaptive": {
+      "tasks": 60,
+      "total_calls": 692,
+      "total_reads": 627,
+      "total_hits": 285,
+      "total_admissions": 342,
+      "total_admit_skips": 0,
+      "total_evictions": 96,
+      "total_stale_reads": 0,
+      "hit_rate": 0.4545,
+      "admitted_hit_rate": 0.4545,
+      "hit_rate_ci95": [
+        0.4398,
+        0.4805
+      ],
+      "stale_read_rate": 0.0,
+      "task_success_rate": 1.0,
+      "total_latency_ms": 28726.71,
+      "latency_reduction_pct": 40.99,
+      "mean_task_latency_ms": 478.78,
+      "mean_task_latency_ci95": [
+        302.4008,
+        665.5508
+      ],
+      "median_proxy_ms": 0.0847,
+      "by_domain": {
+        "fs": {
+          "hit_rate": 0.4017,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": -3.53,
+          "task_success_rate": 1.0,
+          "admissions": 143,
+          "admit_skips": 0,
+          "evictions": 38,
+          "median_proxy_ms": 0.1064
+        },
+        "sqlite": {
+          "hit_rate": 0.5143,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 28.89,
+          "task_success_rate": 1.0,
+          "admissions": 102,
+          "admit_skips": 0,
+          "evictions": 16,
+          "median_proxy_ms": 0.0496
+        },
+        "rest": {
+          "hit_rate": 0.4551,
+          "stale_read_rate": 0.0,
+          "latency_reduction_pct": 41.11,
+          "task_success_rate": 1.0,
+          "admissions": 97,
+          "admit_skips": 0,
+          "evictions": 42,
+          "median_proxy_ms": 0.0847
+        }
+      },
+      "by_mode": {
+        "single_agent": {
+          "hit_rate": 0.4298,
+          "latency_reduction_pct": 36.59
+        },
+        "two_agent": {
+          "hit_rate": 0.5333,
+          "latency_reduction_pct": 54.93
+        }
+      }
+    }
+  },
+  "wilcoxon_tests": {
+    "hit_rate_depcache_vs_flush_all": {
+      "statistic": 0.0,
+      "p_value": 1.3645876199215627e-09,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 9.773123810765005e-09,
+      "significant_holm_0_05": true,
+      "p_holm_global": 2.8656340018352816e-08,
+      "significant_holm_global_0_05": true
+    },
+    "latency_depcache_vs_no_cache": {
+      "statistic": 152.0,
+      "p_value": 1.9441038635532113e-08,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 5.8323115906596336e-08,
+      "significant_holm_0_05": true,
+      "p_holm_global": 3.49938695439578e-07,
+      "significant_holm_global_0_05": true
+    },
+    "latency_depcache_vs_flush_all": {
+      "statistic": 97.0,
+      "p_value": 1.7247553424694403e-09,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 9.773123810765005e-09,
+      "significant_holm_0_05": true,
+      "p_holm_global": 3.4495106849388804e-08,
+      "significant_holm_global_0_05": true
+    },
+    "stale_rate_depcache_vs_naive_ttl": {
+      "statistic": 0.0,
+      "p_value": 1.2216404763456257e-09,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 9.773123810765005e-09,
+      "significant_holm_0_05": true,
+      "p_holm_global": 2.809773095594939e-08,
+      "significant_holm_global_0_05": true
+    },
+    "latency_adaptive_vs_no_cache": {
+      "statistic": 159.0,
+      "p_value": 2.615939412121963e-08,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 5.8323115906596336e-08,
+      "significant_holm_0_05": true,
+      "p_holm_global": 4.447097000607337e-07,
+      "significant_holm_global_0_05": true
+    },
+    "latency_adaptive_vs_flush_all": {
+      "statistic": 104.0,
+      "p_value": 2.3684638625347376e-09,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 9.773123810765005e-09,
+      "significant_holm_0_05": true,
+      "p_holm_global": 4.500081338816001e-08,
+      "significant_holm_global_0_05": true
+    },
+    "stale_rate_adaptive_vs_naive_ttl": {
+      "statistic": 0.0,
+      "p_value": 1.2216404763456257e-09,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 9.773123810765005e-09,
+      "significant_holm_0_05": true,
+      "p_holm_global": 2.809773095594939e-08,
+      "significant_holm_global_0_05": true
+    },
+    "proxy_overhead_adaptive_vs_depcache": {
+      "statistic": 383.5,
+      "p_value": 0.00015345887976140102,
+      "significant_0_05": true,
+      "family": "primary_pooled",
+      "p_holm": 0.00015345887976140102,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.0010742121583298071,
+      "significant_holm_global_0_05": true
+    },
+    "latency_fs_depcache_vs_no_cache": {
+      "statistic": 75.0,
+      "p_value": 0.2773551940917969,
+      "significant_0_05": false,
+      "family": "exploratory_fs_latency",
+      "p_holm": 0.2773551940917969,
+      "significant_holm_0_05": false,
+      "p_holm_global": 0.5547103881835938,
+      "significant_holm_global_0_05": false
+    },
+    "latency_fs_depcache_vs_flush_all": {
+      "statistic": 6.0,
+      "p_value": 2.6702880859375e-05,
+      "significant_0_05": true,
+      "family": "exploratory_fs_latency",
+      "p_holm": 0.0001068115234375,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.000293731689453125,
+      "significant_holm_global_0_05": true
+    },
+    "latency_fs_adaptive_vs_no_cache": {
+      "statistic": 57.0,
+      "p_value": 0.0758514404296875,
+      "significant_0_05": false,
+      "family": "exploratory_fs_latency",
+      "p_holm": 0.151702880859375,
+      "significant_holm_0_05": false,
+      "p_holm_global": 0.2275543212890625,
+      "significant_holm_global_0_05": false
+    },
+    "latency_fs_adaptive_vs_flush_all": {
+      "statistic": 20.0,
+      "p_value": 0.0007076263427734375,
+      "significant_0_05": true,
+      "family": "exploratory_fs_latency",
+      "p_holm": 0.0021228790283203125,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.0035381317138671875,
+      "significant_holm_global_0_05": true
+    },
+    "proxy_fs_adaptive_vs_depcache": {
+      "statistic": 32.0,
+      "p_value": 0.00485992431640625,
+      "significant_0_05": true,
+      "family": "exploratory_domain_proxy",
+      "p_holm": 0.0097198486328125,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.019439697265625,
+      "significant_holm_global_0_05": true
+    },
+    "latency_sqlite_depcache_vs_no_cache": {
+      "statistic": 0.0,
+      "p_value": 1.9073486328125e-06,
+      "significant_0_05": true,
+      "family": "exploratory_sqlite_latency",
+      "p_holm": 7.62939453125e-06,
+      "significant_holm_0_05": true,
+      "p_holm_global": 3.0517578125e-05,
+      "significant_holm_global_0_05": true
+    },
+    "latency_sqlite_depcache_vs_flush_all": {
+      "statistic": 11.0,
+      "p_value": 0.0001049041748046875,
+      "significant_0_05": true,
+      "family": "exploratory_sqlite_latency",
+      "p_holm": 0.000209808349609375,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.0008392333984375,
+      "significant_holm_global_0_05": true
+    },
+    "latency_sqlite_adaptive_vs_no_cache": {
+      "statistic": 0.0,
+      "p_value": 1.9073486328125e-06,
+      "significant_0_05": true,
+      "family": "exploratory_sqlite_latency",
+      "p_holm": 7.62939453125e-06,
+      "significant_holm_0_05": true,
+      "p_holm_global": 3.0517578125e-05,
+      "significant_holm_global_0_05": true
+    },
+    "latency_sqlite_adaptive_vs_flush_all": {
+      "statistic": 7.0,
+      "p_value": 0.0002532800272204937,
+      "significant_0_05": true,
+      "family": "exploratory_sqlite_latency",
+      "p_holm": 0.0002532800272204937,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.0015196801633229622,
+      "significant_holm_global_0_05": true
+    },
+    "proxy_sqlite_adaptive_vs_depcache": {
+      "statistic": 89.5,
+      "p_value": 0.8248164909872482,
+      "significant_0_05": false,
+      "family": "exploratory_domain_proxy",
+      "p_holm": 0.8248164909872482,
+      "significant_holm_0_05": false,
+      "p_holm_global": 0.8248164909872482,
+      "significant_holm_global_0_05": false
+    },
+    "latency_rest_depcache_vs_no_cache": {
+      "statistic": 0.0,
+      "p_value": 1.9073486328125e-06,
+      "significant_0_05": true,
+      "family": "exploratory_rest_latency",
+      "p_holm": 7.62939453125e-06,
+      "significant_holm_0_05": true,
+      "p_holm_global": 3.0517578125e-05,
+      "significant_holm_global_0_05": true
+    },
+    "latency_rest_depcache_vs_flush_all": {
+      "statistic": 8.0,
+      "p_value": 4.76837158203125e-05,
+      "significant_0_05": true,
+      "family": "exploratory_rest_latency",
+      "p_holm": 9.5367431640625e-05,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.000476837158203125,
+      "significant_holm_global_0_05": true
+    },
+    "latency_rest_adaptive_vs_no_cache": {
+      "statistic": 0.0,
+      "p_value": 1.9073486328125e-06,
+      "significant_0_05": true,
+      "family": "exploratory_rest_latency",
+      "p_holm": 7.62939453125e-06,
+      "significant_holm_0_05": true,
+      "p_holm_global": 3.0517578125e-05,
+      "significant_holm_global_0_05": true
+    },
+    "latency_rest_adaptive_vs_flush_all": {
+      "statistic": 8.0,
+      "p_value": 4.76837158203125e-05,
+      "significant_0_05": true,
+      "family": "exploratory_rest_latency",
+      "p_holm": 9.5367431640625e-05,
+      "significant_holm_0_05": true,
+      "p_holm_global": 0.000476837158203125,
+      "significant_holm_global_0_05": true
+    },
+    "proxy_rest_adaptive_vs_depcache": {
+      "statistic": 2.0,
+      "p_value": 5.7220458984375e-06,
+      "significant_0_05": true,
+      "family": "exploratory_domain_proxy",
+      "p_holm": 1.71661376953125e-05,
+      "significant_holm_0_05": true,
+      "p_holm_global": 6.866455078125e-05,
+      "significant_holm_global_0_05": true
+    }
+  },
+  "ttl_sweep": [
+    {
+      "ttl_seconds": 5.0,
+      "hit_rate": 0.0766,
+      "stale_read_rate": 0.0,
+      "stale_reads": 0,
+      "task_success_rate": 1.0
+    },
+    {
+      "ttl_seconds": 30.0,
+      "hit_rate": 0.496,
+      "stale_read_rate": 0.0925,
+      "stale_reads": 58,
+      "task_success_rate": 0.2
+    },
+    {
+      "ttl_seconds": 60.0,
+      "hit_rate": 0.5311,
+      "stale_read_rate": 0.0925,
+      "stale_reads": 58,
+      "task_success_rate": 0.2
+    }
+  ],
+  "rw_sweep": [
+    {
+      "read_ratio": "90:10",
+      "read_pct": 90,
+      "strategy": "naive_ttl",
+      "hit_rate": 0.9422,
+      "stale_read_rate": 0.6243,
+      "hits": 163,
+      "stale_reads": 108,
+      "admissions": 10,
+      "admit_skips": 0,
+      "evictions": 0
+    },
+    {
+      "read_ratio": "90:10",
+      "read_pct": 90,
+      "strategy": "flush_all",
+      "hit_rate": 0.3757,
+      "stale_read_rate": 0.0,
+      "hits": 65,
+      "stale_reads": 0,
+      "admissions": 108,
+      "admit_skips": 0,
+      "evictions": 103
+    },
+    {
+      "read_ratio": "90:10",
+      "read_pct": 90,
+      "strategy": "depcache",
+      "hit_rate": 0.8092,
+      "stale_read_rate": 0.0,
+      "hits": 140,
+      "stale_reads": 0,
+      "admissions": 33,
+      "admit_skips": 0,
+      "evictions": 24
+    },
+    {
+      "read_ratio": "90:10",
+      "read_pct": 90,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.8092,
+      "stale_read_rate": 0.0,
+      "hits": 140,
+      "stale_reads": 0,
+      "admissions": 33,
+      "admit_skips": 0,
+      "evictions": 24
+    },
+    {
+      "read_ratio": "70:30",
+      "read_pct": 70,
+      "strategy": "naive_ttl",
+      "hit_rate": 0.9315,
+      "stale_read_rate": 0.7329,
+      "hits": 136,
+      "stale_reads": 107,
+      "admissions": 10,
+      "admit_skips": 0,
+      "evictions": 0
+    },
+    {
+      "read_ratio": "70:30",
+      "read_pct": 70,
+      "strategy": "flush_all",
+      "hit_rate": 0.3082,
+      "stale_read_rate": 0.0,
+      "hits": 45,
+      "stale_reads": 0,
+      "admissions": 101,
+      "admit_skips": 0,
+      "evictions": 100
+    },
+    {
+      "read_ratio": "70:30",
+      "read_pct": 70,
+      "strategy": "depcache",
+      "hit_rate": 0.6986,
+      "stale_read_rate": 0.0,
+      "hits": 102,
+      "stale_reads": 0,
+      "admissions": 44,
+      "admit_skips": 0,
+      "evictions": 38
+    },
+    {
+      "read_ratio": "70:30",
+      "read_pct": 70,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.6986,
+      "stale_read_rate": 0.0,
+      "hits": 102,
+      "stale_reads": 0,
+      "admissions": 44,
+      "admit_skips": 0,
+      "evictions": 38
+    },
+    {
+      "read_ratio": "50:50",
+      "read_pct": 50,
+      "strategy": "naive_ttl",
+      "hit_rate": 0.9057,
+      "stale_read_rate": 0.8491,
+      "hits": 96,
+      "stale_reads": 90,
+      "admissions": 10,
+      "admit_skips": 0,
+      "evictions": 0
+    },
+    {
+      "read_ratio": "50:50",
+      "read_pct": 50,
+      "strategy": "flush_all",
+      "hit_rate": 0.0755,
+      "stale_read_rate": 0.0,
+      "hits": 8,
+      "stale_reads": 0,
+      "admissions": 98,
+      "admit_skips": 0,
+      "evictions": 98
+    },
+    {
+      "read_ratio": "50:50",
+      "read_pct": 50,
+      "strategy": "depcache",
+      "hit_rate": 0.5094,
+      "stale_read_rate": 0.0,
+      "hits": 54,
+      "stale_reads": 0,
+      "admissions": 52,
+      "admit_skips": 0,
+      "evictions": 48
+    },
+    {
+      "read_ratio": "50:50",
+      "read_pct": 50,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.4528,
+      "stale_read_rate": 0.0,
+      "hits": 48,
+      "stale_reads": 0,
+      "admissions": 46,
+      "admit_skips": 12,
+      "evictions": 42
+    },
+    {
+      "read_ratio": "30:70",
+      "read_pct": 30,
+      "strategy": "naive_ttl",
+      "hit_rate": 0.8246,
+      "stale_read_rate": 0.7544,
+      "hits": 47,
+      "stale_reads": 43,
+      "admissions": 10,
+      "admit_skips": 0,
+      "evictions": 0
+    },
+    {
+      "read_ratio": "30:70",
+      "read_pct": 30,
+      "strategy": "flush_all",
+      "hit_rate": 0.0175,
+      "stale_read_rate": 0.0,
+      "hits": 1,
+      "stale_reads": 0,
+      "admissions": 56,
+      "admit_skips": 0,
+      "evictions": 53
+    },
+    {
+      "read_ratio": "30:70",
+      "read_pct": 30,
+      "strategy": "depcache",
+      "hit_rate": 0.2807,
+      "stale_read_rate": 0.0,
+      "hits": 16,
+      "stale_reads": 0,
+      "admissions": 41,
+      "admit_skips": 0,
+      "evictions": 36
+    },
+    {
+      "read_ratio": "30:70",
+      "read_pct": 30,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.0526,
+      "stale_read_rate": 0.0,
+      "hits": 3,
+      "stale_reads": 0,
+      "admissions": 10,
+      "admit_skips": 44,
+      "evictions": 10
+    }
+  ],
+  "latency_ablation": [
+    {
+      "regime": "no_delay_baseline",
+      "upstream_ms": 0.0,
+      "strategy": "no_cache",
+      "hit_rate": 0.0,
+      "stale_read_rate": 0.0,
+      "admissions": 0,
+      "admit_skips": 0,
+      "total_latency_ms": 0.919
+    },
+    {
+      "regime": "no_delay_baseline",
+      "upstream_ms": 0.0,
+      "strategy": "depcache",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 1.845
+    },
+    {
+      "regime": "no_delay_baseline",
+      "upstream_ms": 0.0,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.0,
+      "stale_read_rate": 0.0,
+      "admissions": 0,
+      "admit_skips": 10,
+      "total_latency_ms": 1.589
+    },
+    {
+      "regime": "injected_0.5ms",
+      "upstream_ms": 0.5,
+      "strategy": "no_cache",
+      "hit_rate": 0.0,
+      "stale_read_rate": 0.0,
+      "admissions": 0,
+      "admit_skips": 0,
+      "total_latency_ms": 14.261
+    },
+    {
+      "regime": "injected_0.5ms",
+      "upstream_ms": 0.5,
+      "strategy": "depcache",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 9.674
+    },
+    {
+      "regime": "injected_0.5ms",
+      "upstream_ms": 0.5,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 9.944
+    },
+    {
+      "regime": "injected_20ms",
+      "upstream_ms": 20.0,
+      "strategy": "no_cache",
+      "hit_rate": 0.0,
+      "stale_read_rate": 0.0,
+      "admissions": 0,
+      "admit_skips": 0,
+      "total_latency_ms": 243.95
+    },
+    {
+      "regime": "injected_20ms",
+      "upstream_ms": 20.0,
+      "strategy": "depcache",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 144.112
+    },
+    {
+      "regime": "injected_20ms",
+      "upstream_ms": 20.0,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 143.955
+    },
+    {
+      "regime": "injected_250ms",
+      "upstream_ms": 250.0,
+      "strategy": "no_cache",
+      "hit_rate": 0.0,
+      "stale_read_rate": 0.0,
+      "admissions": 0,
+      "admit_skips": 0,
+      "total_latency_ms": 3006.522
+    },
+    {
+      "regime": "injected_250ms",
+      "upstream_ms": 250.0,
+      "strategy": "depcache",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 1756.01
+    },
+    {
+      "regime": "injected_250ms",
+      "upstream_ms": 250.0,
+      "strategy": "depcache_adaptive",
+      "hit_rate": 0.5,
+      "stale_read_rate": 0.0,
+      "admissions": 5,
+      "admit_skips": 0,
+      "total_latency_ms": 1755.986
+    }
+  ],
+  "scalability": [
+    {
+      "entries": 100,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0549,
+      "lookup_iqr_ms": 0.0042,
+      "avg_invalidation_ms": 0.0449,
+      "invalidation_iqr_ms": 0.0021,
+      "rss_baseline_mb": 33.4,
+      "rss_populated_mb": 33.57,
+      "rss_delta_mb": 0.17,
+      "rss_delta_iqr_mb": 0.0,
+      "kb_per_entry": 1.72,
+      "kb_per_entry_iqr": 0.04
+    },
+    {
+      "entries": 1000,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0548,
+      "lookup_iqr_ms": 0.0017,
+      "avg_invalidation_ms": 0.0455,
+      "invalidation_iqr_ms": 0.0059,
+      "rss_baseline_mb": 33.4,
+      "rss_populated_mb": 34.97,
+      "rss_delta_mb": 1.57,
+      "rss_delta_iqr_mb": 0.01,
+      "kb_per_entry": 1.6,
+      "kb_per_entry_iqr": 0.01
+    },
+    {
+      "entries": 10000,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0571,
+      "lookup_iqr_ms": 0.0061,
+      "avg_invalidation_ms": 0.0464,
+      "invalidation_iqr_ms": 0.0022,
+      "rss_baseline_mb": 33.39,
+      "rss_populated_mb": 48.65,
+      "rss_delta_mb": 15.25,
+      "rss_delta_iqr_mb": 0.0,
+      "kb_per_entry": 1.56,
+      "kb_per_entry_iqr": 0.0
+    },
+    {
+      "entries": 100000,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0606,
+      "lookup_iqr_ms": 0.0027,
+      "avg_invalidation_ms": 0.0515,
+      "invalidation_iqr_ms": 0.0063,
+      "rss_baseline_mb": 33.4,
+      "rss_populated_mb": 192.85,
+      "rss_delta_mb": 159.45,
+      "rss_delta_iqr_mb": 0.0,
+      "kb_per_entry": 1.63,
+      "kb_per_entry_iqr": 0.0
+    }
+  ]
+}

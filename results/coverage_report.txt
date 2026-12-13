@@ -1,0 +1,123 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /working_dir/c_a22b8e4638495c12/depcache_mcp_repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, asyncio-1.5.0, anyio-4.14.2
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 89 items
+
+tests/unit/test_admission.py::test_admission_controller_ema_and_fast_bypass PASSED [  1%]
+tests/unit/test_admission.py::test_admission_controller_churn_gate_and_recovery PASSED [  2%]
+tests/unit/test_admission.py::test_engine_adaptive_bypasses_sub_ms_local_tool PASSED [  3%]
+tests/unit/test_admission.py::test_engine_adaptive_caches_slow_tool_and_invalidates_soundly PASSED [  4%]
+tests/unit/test_admission.py::test_engine_adaptive_recovers_when_fast_tool_slows_down PASSED [  5%]
+tests/unit/test_admission.py::test_engine_adaptive_selective_churn_rejection PASSED [  6%]
+tests/unit/test_admission.py::test_engine_adaptive_epoch_concurrency_guard_prevents_stale_fill PASSED [  7%]
+tests/unit/test_admission.py::test_engine_adaptive_error_response_not_admitted_and_clear_resets PASSED [  8%]
+tests/unit/test_audit_regressions.py::test_rest_search_issues_cached_and_invalidated_selectively PASSED [ 10%]
+tests/unit/test_audit_regressions.py::test_list_tables_invalidated_by_create_table_while_unrelated_table_stays_hot PASSED [ 11%]
+tests/unit/test_audit_regressions.py::test_unknown_resource_global_read_invalidated_and_concurrent_epoch_aborted PASSED [ 12%]
+tests/unit/test_audit_regressions.py::test_adaptive_empty_store_mutation_concurrent_with_unseen_read_aborts_stale_fill PASSED [ 13%]
+tests/unit/test_audit_regressions.py::test_delete_file_is_not_directory_op_while_rmdir_and_dir_rename_are PASSED [ 14%]
+tests/unit/test_audit_regressions.py::test_principal_id_isolates_cache_entries_across_tenants PASSED [ 15%]
+tests/unit/test_audit_regressions.py::test_stdio_proxy_concurrent_requests_dispatched_by_id PASSED [ 16%]
+tests/unit/test_audit_regressions.py::test_http_proxy_sse_response_and_mcp_headers PASSED [ 17%]
+tests/unit/test_audit_regressions.py::test_classifier_registry_is_server_scoped PASSED [ 19%]
+tests/unit/test_audit_regressions.py::test_server_input_schemas_and_live_normalization PASSED [ 20%]
+tests/unit/test_audit_regressions.py::test_mutation_overrides_volatile_tokens PASSED [ 21%]
+tests/unit/test_audit_regressions.py::test_cache_engine_update_timestamp_invalidates_primed_read PASSED [ 22%]
+tests/unit/test_audit_regressions.py::test_sql_parsing_never_downgrades_static_mutate PASSED [ 23%]
+tests/unit/test_audit_regressions.py::test_multipath_fs_read_preserves_argument_order_and_keys PASSED [ 24%]
+tests/unit/test_audit_regressions.py::test_failed_mutation_is_error_still_invalidates_cached_read PASSED [ 25%]
+tests/unit/test_audit_regressions.py::test_raising_mutation_still_invalidates_cached_read PASSED [ 26%]
+tests/unit/test_audit_regressions.py::test_directory_copy_invalidates_cached_descendant_files PASSED [ 28%]
+tests/unit/test_audit_regressions.py::test_rest_collection_bulk_update_and_delete_invalidate_cached_items PASSED [ 29%]
+tests/unit/test_audit_regressions.py::test_fs_server_sandbox_blocks_traversal_sibling_prefix_and_symlinks PASSED [ 30%]
+tests/unit/test_audit_regressions.py::test_parse_sse_jsonrpc_requires_exact_id_match PASSED [ 31%]
+tests/unit/test_audit_regressions.py::test_stdio_proxy_drains_noisy_stderr_without_deadlock PASSED [ 32%]
+tests/unit/test_audit_regressions.py::test_overlapping_inflight_mutation_and_post_completion_freshness PASSED [ 33%]
+tests/unit/test_audit_regressions.py::test_http_proxy_json_response_rejects_mismatched_id PASSED [ 34%]
+tests/unit/test_audit_regressions.py::test_http_proxy_rejects_202_or_empty_for_id_request_allows_notification PASSED [ 35%]
+tests/unit/test_cache_engine_and_protocol.py::test_canonical_key_is_json_key_order_invariant PASSED [ 37%]
+tests/unit/test_cache_engine_and_protocol.py::test_is_error_response_detection PASSED [ 38%]
+tests/unit/test_cache_engine_and_protocol.py::test_no_cache_strategy_always_hits_upstream PASSED [ 39%]
+tests/unit/test_cache_engine_and_protocol.py::test_naive_ttl_serves_stale_after_write_and_expires PASSED [ 40%]
+tests/unit/test_cache_engine_and_protocol.py::test_flush_all_evicts_unrelated_keys_while_depcache_keeps_them PASSED [ 41%]
+tests/unit/test_cache_engine_and_protocol.py::test_path_aliasing_hits_same_cache_entry PASSED [ 42%]
+tests/unit/test_cache_engine_and_protocol.py::test_errors_and_volatile_tools_are_never_cached PASSED [ 43%]
+tests/unit/test_cache_engine_and_protocol.py::test_lru_eviction_enforces_max_entries_and_cleans_graph PASSED [ 44%]
+tests/unit/test_cache_engine_and_protocol.py::test_concurrent_2_agent_toctou_race_prevented_by_epoch_guard PASSED [ 46%]
+tests/unit/test_cache_engine_and_protocol.py::test_telemetry_jsonl_written_and_valid PASSED [ 47%]
+tests/unit/test_cache_engine_and_protocol.py::test_mcp_proxy_tools_list_registration_and_id_rebinding PASSED [ 48%]
+tests/unit/test_cache_engine_and_protocol.py::test_stdio_mcp_proxy_roundtrip PASSED [ 49%]
+tests/unit/test_classifier.py::test_tier1_annotations_read_and_destructive PASSED [ 50%]
+tests/unit/test_classifier.py::test_conflicting_annotations_and_mutating_names PASSED [ 51%]
+tests/unit/test_classifier.py::test_rest_search_query_not_misparsed_as_sql PASSED [ 52%]
+tests/unit/test_classifier.py::test_volatile_sql_functions_classified_as_volatile PASSED [ 53%]
+tests/unit/test_classifier.py::test_volatile_overrides_readonly_annotation PASSED [ 55%]
+tests/unit/test_classifier.py::test_tier2_mutate_verb_precedence_over_read PASSED [ 56%]
+tests/unit/test_classifier.py::test_tier2_pure_read_verbs PASSED         [ 57%]
+tests/unit/test_classifier.py::test_tier3_unknown_tool_defaults_to_mutate_global PASSED [ 58%]
+tests/unit/test_classifier.py::test_runtime_sql_classification_reads PASSED [ 59%]
+tests/unit/test_classifier.py::test_runtime_sql_classification_mutations PASSED [ 60%]
+tests/unit/test_classifier.py::test_runtime_sql_write_cte_and_unparseable PASSED [ 61%]
+tests/unit/test_classifier.py::test_get_metadata_returns_registered_entry PASSED [ 62%]
+tests/unit/test_dep_graph.py::test_exact_file_write_invalidates_only_target_and_keeps_siblings_hot PASSED [ 64%]
+tests/unit/test_dep_graph.py::test_file_write_invalidates_parent_list_dir_and_grep_subtrees PASSED [ 65%]
+tests/unit/test_dep_graph.py::test_directory_delete_evicts_all_nested_children_and_subtrees PASSED [ 66%]
+tests/unit/test_dep_graph.py::test_sql_table_mutation_evicts_joined_reads_only PASSED [ 67%]
+tests/unit/test_dep_graph.py::test_rest_item_mutation_evicts_item_and_collection_list PASSED [ 68%]
+tests/unit/test_dep_graph.py::test_wildcard_global_read_invalidated_by_targeted_mutation PASSED [ 69%]
+tests/unit/test_dep_graph.py::test_global_mutation_clears_entire_graph PASSED [ 70%]
+tests/unit/test_dep_graph.py::test_unregister_leaves_no_dangling_entries PASSED [ 71%]
+tests/unit/test_edge_cases_and_http.py::test_explain_query_plan_and_explain_delete_classification PASSED [ 73%]
+tests/unit/test_edge_cases_and_http.py::test_uri_extraction_result_all_epoch_uris PASSED [ 74%]
+tests/unit/test_edge_cases_and_http.py::test_multi_path_rename_invalidates_both_src_and_dst PASSED [ 75%]
+tests/unit/test_edge_cases_and_http.py::test_subtree_toctou_race_list_dir_vs_write_file PASSED [ 76%]
+tests/unit/test_edge_cases_and_http.py::test_rest_create_issue_invalidates_list_but_keeps_unrelated_item PASSED [ 77%]
+tests/unit/test_edge_cases_and_http.py::test_mutate_global_and_clear_evict_entire_cache PASSED [ 78%]
+tests/unit/test_edge_cases_and_http.py::test_http_mcp_proxy_roundtrip_with_mock_transport PASSED [ 79%]
+tests/unit/test_edge_cases_and_http.py::test_stdio_proxy_raises_if_not_started PASSED [ 80%]
+tests/unit/test_runner_live.py::test_build_live_eval_suite_is_balanced_across_all_three_domains PASSED [ 82%]
+tests/unit/test_runner_live.py::test_live_benchmark_end_to_end_persists_jsonl_and_grades_end_state PASSED [ 83%]
+tests/unit/test_runner_live.py::test_live_end_state_grader_fails_when_llm_hallucinates_without_mutating PASSED [ 84%]
+tests/unit/test_runner_live.py::test_resolve_api_key_matches_provider_endpoint PASSED [ 85%]
+tests/unit/test_uri_extractor.py::test_fs_path_canonicalization_eliminates_dotdot_and_relative PASSED [ 86%]
+tests/unit/test_uri_extractor.py::test_fs_symlink_canonicalization PASSED [ 87%]
+tests/unit/test_uri_extractor.py::test_fs_subtree_read_and_directory_mutate_flags PASSED [ 88%]
+tests/unit/test_uri_extractor.py::test_sql_table_extraction_joins_subqueries_and_ctes PASSED [ 89%]
+tests/unit/test_uri_extractor.py::test_sql_unparseable_and_pragma_fallback_to_global PASSED [ 91%]
+tests/unit/test_uri_extractor.py::test_rest_endpoint_normalization_and_parent_collection PASSED [ 92%]
+tests/unit/test_uri_extractor.py::test_rest_tool_name_and_id_extraction PASSED [ 93%]
+tests/unit/test_uri_extractor.py::test_unrecognized_arguments_fallback_to_global PASSED [ 94%]
+tests/integration/test_servers_integration.py::test_filesystem_server_all_5_strategies PASSED [ 95%]
+tests/integration/test_servers_integration.py::test_sqlite_server_all_5_strategies PASSED [ 96%]
+tests/integration/test_servers_integration.py::test_rest_server_all_5_strategies_and_latency_savings PASSED [ 97%]
+tests/integration/test_servers_integration.py::test_automatic_workspace_and_db_reset_between_runs PASSED [ 98%]
+tests/audit_results.py::test_audit_frozen_phase3_results PASSED          [100%]
+
+=============================== warnings summary ===============================
+../../../opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14
+  /opt/spark/local/lib/python3.11/dist-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.11.2-final-0 ________________
+
+Name                            Stmts   Miss  Cover   Missing
+-------------------------------------------------------------
+depcache_mcp/__init__.py            7      0   100%
+depcache_mcp/admission.py         101      1    99%   113
+depcache_mcp/cache_engine.py      277      2    99%   77, 157
+depcache_mcp/classifier.py        146      9    94%   239, 241-242, 266, 270, 272, 274, 292, 336
+depcache_mcp/dep_graph.py          75      0   100%
+depcache_mcp/protocol.py          195     25    87%   106, 112-115, 127, 130-131, 140-141, 154-158, 174-176, 218, 221-222, 239-241, 270
+depcache_mcp/uri_extractor.py     203     13    94%   110, 130, 135-136, 140, 208, 264, 269-274
+-------------------------------------------------------------
+TOTAL                            1004     50    95%
+======================== 89 passed, 1 warning in 2.89s =========================

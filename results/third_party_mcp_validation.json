@@ -1,0 +1,617 @@
+{
+  "filesystem": {
+    "package": "@modelcontextprotocol/server-filesystem",
+    "server_info": {
+      "name": "secure-filesystem-server",
+      "version": "2.4.3"
+    },
+    "tool_audit": [
+      {
+        "name": "read_file",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {
+          "path": "<workspace>"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache\\\\README.md'}",
+          "ancestor_uris": "{'fs://C:\\\\Users/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2/', 'fs://C:\\\\/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp/', 'fs://C:\\\\Users\\\\ASUS/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache/'}",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "read_text_file",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {
+          "path": "<workspace>"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache\\\\README.md'}",
+          "ancestor_uris": "{'fs://C:\\\\Users/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2/', 'fs://C:\\\\/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp/', 'fs://C:\\\\Users\\\\ASUS/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache/'}",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "read_media_file",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "read_multiple_files",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "write_file",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "destructiveHint": true,
+          "openWorldHint": false
+        },
+        "classified_as": "MUTATE",
+        "sample_args": {
+          "path": "<workspace>",
+          "content": "x"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache\\\\README.md'}",
+          "ancestor_uris": "{'fs://C:\\\\Users/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2/', 'fs://C:\\\\/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp/', 'fs://C:\\\\Users\\\\ASUS/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache/'}",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "append_file",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "MUTATE",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "edit_file",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        },
+        "classified_as": "MUTATE",
+        "sample_args": {
+          "path": "<workspace>",
+          "edits": []
+        },
+        "extracted_uris": {
+          "exact_uris": "{'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache\\\\README.md'}",
+          "ancestor_uris": "{'fs://C:\\\\Users/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2/', 'fs://C:\\\\/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp/', 'fs://C:\\\\Users\\\\ASUS/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache/'}",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "create_directory",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "MUTATE",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "list_directory",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {
+          "path": "<workspace>"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache/'}",
+          "ancestor_uris": "{'fs://C:\\\\Users/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp/', 'fs://C:\\\\/', 'fs://C:\\\\Users\\\\ASUS\\\\AppData/', 'fs://C:\\\\Users\\\\ASUS/'}",
+          "subtree_uris": "{'subtree:fs://C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\depcache_3p_g8dnhvk2\\\\fs_no_cache/'}",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "list_directory_with_sizes",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "directory_tree",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "move_file",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        },
+        "classified_as": "MUTATE",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "copy_file",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "MUTATE",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "search_files",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "get_file_info",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "list_allowed_directories",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      }
+    ],
+    "strategies": [
+      {
+        "strategy": "no_cache",
+        "hit_rate": 0.0,
+        "hits": 0,
+        "misses": 0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 36.53,
+        "median_proxy_ms": 2.66
+      },
+      {
+        "strategy": "naive_ttl",
+        "hit_rate": 0.6667,
+        "hits": 6,
+        "misses": 3,
+        "stale_reads": 2,
+        "stale_read_rate": 0.25,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": false,
+        "post_create_list_miss": false,
+        "total_latency_ms": 26.51,
+        "median_proxy_ms": 0.5
+      },
+      {
+        "strategy": "flush_all",
+        "hit_rate": 0.3333,
+        "hits": 3,
+        "misses": 6,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 53.38,
+        "median_proxy_ms": 4.85
+      },
+      {
+        "strategy": "depcache",
+        "hit_rate": 0.4444,
+        "hits": 4,
+        "misses": 5,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 29.94,
+        "median_proxy_ms": 2.63
+      },
+      {
+        "strategy": "depcache_adaptive",
+        "hit_rate": 0.4444,
+        "hits": 4,
+        "misses": 5,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 29.21,
+        "median_proxy_ms": 2.55
+      }
+    ]
+  },
+  "sqlite_zero_config": {
+    "package": "mcp-server-sqlite",
+    "server_info": {
+      "name": "sqlite",
+      "version": "0.1.0"
+    },
+    "tool_audit": [
+      {
+        "name": "read_query",
+        "annotations": null,
+        "classified_as": "READ",
+        "sample_args": {
+          "query": "SELECT name FROM artists WHERE artist_id = 1"
+        },
+        "extracted_uris": {
+          "exact_uris": "set()",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": true,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "write_query",
+        "annotations": null,
+        "classified_as": "MUTATE",
+        "sample_args": {
+          "query": "UPDATE artists SET name = 'Updated Artist' WHERE artist_id = 1"
+        },
+        "extracted_uris": {
+          "exact_uris": "set()",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": true,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "create_table",
+        "annotations": null,
+        "classified_as": "MUTATE",
+        "sample_args": {
+          "query": "CREATE TABLE test_audit (id INTEGER PRIMARY KEY, note TEXT)"
+        },
+        "extracted_uris": {
+          "exact_uris": "set()",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": true,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "list_tables",
+        "annotations": null,
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "describe_table",
+        "annotations": null,
+        "classified_as": "READ",
+        "sample_args": {
+          "table_name": "artists"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'sql://default/artists', 'sql://default/__schema__'}",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "append_insight",
+        "annotations": null,
+        "classified_as": "MUTATE",
+        "sample_args": {},
+        "extracted_uris": []
+      }
+    ],
+    "strategies": [
+      {
+        "strategy": "no_cache",
+        "hit_rate": 0.0,
+        "hits": 0,
+        "misses": 0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 29.21,
+        "median_proxy_ms": 1.6
+      },
+      {
+        "strategy": "naive_ttl",
+        "hit_rate": 0.6667,
+        "hits": 6,
+        "misses": 3,
+        "stale_reads": 2,
+        "stale_read_rate": 0.25,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": false,
+        "post_create_list_miss": false,
+        "total_latency_ms": 24.86,
+        "median_proxy_ms": 0.58
+      },
+      {
+        "strategy": "flush_all",
+        "hit_rate": 0.3333,
+        "hits": 3,
+        "misses": 6,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 24.44,
+        "median_proxy_ms": 1.94
+      },
+      {
+        "strategy": "depcache",
+        "hit_rate": 0.3333,
+        "hits": 3,
+        "misses": 6,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 21.51,
+        "median_proxy_ms": 1.46
+      },
+      {
+        "strategy": "depcache_adaptive",
+        "hit_rate": 0.3333,
+        "hits": 3,
+        "misses": 6,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 20.35,
+        "median_proxy_ms": 1.23
+      }
+    ]
+  },
+  "sqlite_configured_sql_tools": {
+    "package": "mcp-server-sqlite",
+    "sql_tools": [
+      "create_table",
+      "read_query",
+      "write_query"
+    ],
+    "server_info": {
+      "name": "sqlite",
+      "version": "0.1.0"
+    },
+    "tool_audit": [
+      {
+        "name": "read_query",
+        "annotations": null,
+        "classified_as": "READ",
+        "sample_args": {
+          "query": "SELECT name FROM artists WHERE artist_id = 1"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'sql://default/artists'}",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "write_query",
+        "annotations": null,
+        "classified_as": "MUTATE",
+        "sample_args": {
+          "query": "UPDATE artists SET name = 'Updated Artist' WHERE artist_id = 1"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'sql://default/artists'}",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "create_table",
+        "annotations": null,
+        "classified_as": "MUTATE",
+        "sample_args": {
+          "query": "CREATE TABLE test_audit (id INTEGER PRIMARY KEY, note TEXT)"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'sql://default/test_audit', 'sql://default/__schema__'}",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "list_tables",
+        "annotations": null,
+        "classified_as": "READ",
+        "sample_args": {},
+        "extracted_uris": []
+      },
+      {
+        "name": "describe_table",
+        "annotations": null,
+        "classified_as": "READ",
+        "sample_args": {
+          "table_name": "artists"
+        },
+        "extracted_uris": {
+          "exact_uris": "{'sql://default/artists', 'sql://default/__schema__'}",
+          "ancestor_uris": "set()",
+          "subtree_uris": "set()",
+          "is_global": false,
+          "is_directory_op": false
+        }
+      },
+      {
+        "name": "append_insight",
+        "annotations": null,
+        "classified_as": "MUTATE",
+        "sample_args": {},
+        "extracted_uris": []
+      }
+    ],
+    "strategies": [
+      {
+        "strategy": "no_cache",
+        "hit_rate": 0.0,
+        "hits": 0,
+        "misses": 0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 23.18,
+        "median_proxy_ms": 1.5
+      },
+      {
+        "strategy": "naive_ttl",
+        "hit_rate": 0.6667,
+        "hits": 6,
+        "misses": 3,
+        "stale_reads": 2,
+        "stale_read_rate": 0.25,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": false,
+        "post_create_list_miss": false,
+        "total_latency_ms": 16.6,
+        "median_proxy_ms": 0.14
+      },
+      {
+        "strategy": "flush_all",
+        "hit_rate": 0.3333,
+        "hits": 3,
+        "misses": 6,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": false,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 20.08,
+        "median_proxy_ms": 1.52
+      },
+      {
+        "strategy": "depcache",
+        "hit_rate": 0.4444,
+        "hits": 4,
+        "misses": 5,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 19.77,
+        "median_proxy_ms": 1.34
+      },
+      {
+        "strategy": "depcache_adaptive",
+        "hit_rate": 0.4444,
+        "hits": 4,
+        "misses": 5,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "unrelated_read_preserved": true,
+        "post_write_target_miss": true,
+        "post_create_list_miss": true,
+        "total_latency_ms": 18.45,
+        "median_proxy_ms": 1.22
+      }
+    ]
+  }
+}

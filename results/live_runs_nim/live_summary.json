@@ -1,0 +1,268 @@
+{
+  "total_runs": 225,
+  "strategies": {
+    "no_cache": {
+      "runs": 45,
+      "task_pass_rate": 1.0,
+      "end_state_pass_rate": 1.0,
+      "hit_rate": 0.0,
+      "stale_reads": 0,
+      "stale_read_rate": 0.0,
+      "mean_tool_total_ms": 389.398,
+      "mean_wall_ms": 9963.116,
+      "mean_total_tokens": 5308.0,
+      "error_runs": 0
+    },
+    "naive_ttl": {
+      "runs": 45,
+      "task_pass_rate": 0.8889,
+      "end_state_pass_rate": 0.9778,
+      "hit_rate": 0.4355,
+      "stale_reads": 91,
+      "stale_read_rate": 0.2935,
+      "mean_tool_total_ms": 334.8,
+      "mean_wall_ms": 19425.17,
+      "mean_total_tokens": 13825.1,
+      "error_runs": 0
+    },
+    "flush_all": {
+      "runs": 45,
+      "task_pass_rate": 1.0,
+      "end_state_pass_rate": 1.0,
+      "hit_rate": 0.0,
+      "stale_reads": 0,
+      "stale_read_rate": 0.0,
+      "mean_tool_total_ms": 393.459,
+      "mean_wall_ms": 11281.239,
+      "mean_total_tokens": 5298.0,
+      "error_runs": 0
+    },
+    "depcache": {
+      "runs": 45,
+      "task_pass_rate": 1.0,
+      "end_state_pass_rate": 1.0,
+      "hit_rate": 0.129,
+      "stale_reads": 0,
+      "stale_read_rate": 0.0,
+      "mean_tool_total_ms": 329.144,
+      "mean_wall_ms": 10120.855,
+      "mean_total_tokens": 5404.8,
+      "error_runs": 0
+    },
+    "depcache_adaptive": {
+      "runs": 45,
+      "task_pass_rate": 1.0,
+      "end_state_pass_rate": 1.0,
+      "hit_rate": 0.1209,
+      "stale_reads": 0,
+      "stale_read_rate": 0.0,
+      "mean_tool_total_ms": 325.727,
+      "mean_wall_ms": 10393.378,
+      "mean_total_tokens": 5339.3,
+      "error_runs": 0
+    }
+  },
+  "by_strategy_and_domain": {
+    "no_cache": {
+      "fs": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 17.632,
+        "mean_wall_ms": 8919.817,
+        "mean_total_tokens": 5230.8,
+        "error_runs": 0
+      },
+      "sqlite": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 26.338,
+        "mean_wall_ms": 9665.557,
+        "mean_total_tokens": 4365.1,
+        "error_runs": 0
+      },
+      "rest": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 1124.225,
+        "mean_wall_ms": 11303.974,
+        "mean_total_tokens": 6328.1,
+        "error_runs": 0
+      }
+    },
+    "naive_ttl": {
+      "fs": {
+        "runs": 15,
+        "task_pass_rate": 0.8667,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.5263,
+        "stale_reads": 49,
+        "stale_read_rate": 0.3684,
+        "mean_tool_total_ms": 16.812,
+        "mean_wall_ms": 23573.007,
+        "mean_total_tokens": 17816.7,
+        "error_runs": 0
+      },
+      "sqlite": {
+        "runs": 15,
+        "task_pass_rate": 0.8,
+        "end_state_pass_rate": 0.9333,
+        "hit_rate": 0.3694,
+        "stale_reads": 27,
+        "stale_read_rate": 0.2432,
+        "mean_tool_total_ms": 30.476,
+        "mean_wall_ms": 19208.397,
+        "mean_total_tokens": 14335.2,
+        "error_runs": 0
+      },
+      "rest": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.3636,
+        "stale_reads": 15,
+        "stale_read_rate": 0.2273,
+        "mean_tool_total_ms": 957.113,
+        "mean_wall_ms": 15494.107,
+        "mean_total_tokens": 9323.3,
+        "error_runs": 0
+      }
+    },
+    "flush_all": {
+      "fs": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 27.548,
+        "mean_wall_ms": 11718.945,
+        "mean_total_tokens": 5185.7,
+        "error_runs": 0
+      },
+      "sqlite": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 26.529,
+        "mean_wall_ms": 10271.677,
+        "mean_total_tokens": 4397.5,
+        "error_runs": 0
+      },
+      "rest": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 1126.3,
+        "mean_wall_ms": 11853.096,
+        "mean_total_tokens": 6310.9,
+        "error_runs": 0
+      }
+    },
+    "depcache": {
+      "fs": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.1429,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 10.693,
+        "mean_wall_ms": 8899.275,
+        "mean_total_tokens": 5253.4,
+        "error_runs": 0
+      },
+      "sqlite": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0909,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 31.003,
+        "mean_wall_ms": 9561.797,
+        "mean_total_tokens": 4655.9,
+        "error_runs": 0
+      },
+      "rest": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.1579,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 945.737,
+        "mean_wall_ms": 11901.492,
+        "mean_total_tokens": 6305.1,
+        "error_runs": 0
+      }
+    },
+    "depcache_adaptive": {
+      "fs": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.1167,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 9.535,
+        "mean_wall_ms": 8618.659,
+        "mean_total_tokens": 5156.7,
+        "error_runs": 0
+      },
+      "sqlite": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.0923,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 16.958,
+        "mean_wall_ms": 11507.731,
+        "mean_total_tokens": 4547.5,
+        "error_runs": 0
+      },
+      "rest": {
+        "runs": 15,
+        "task_pass_rate": 1.0,
+        "end_state_pass_rate": 1.0,
+        "hit_rate": 0.1579,
+        "stale_reads": 0,
+        "stale_read_rate": 0.0,
+        "mean_tool_total_ms": 950.689,
+        "mean_wall_ms": 11053.746,
+        "mean_total_tokens": 6313.8,
+        "error_runs": 0
+      }
+    }
+  },
+  "run_id": "run_20261213T113231Z",
+  "model_requested": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "provider_api_base": "https://integrate.api.nvidia.com/v1",
+  "temperature": 0.0,
+  "per_domain": 5,
+  "domains": [
+    "fs",
+    "sqlite",
+    "rest"
+  ],
+  "repetitions": 3
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "ttl_seconds": 5.0,
+    "hit_rate": 0.0766,
+    "stale_read_rate": 0.0,
+    "stale_reads": 0,
+    "task_success_rate": 1.0
+  },
+  {
+    "ttl_seconds": 30.0,
+    "hit_rate": 0.496,
+    "stale_read_rate": 0.0925,
+    "stale_reads": 58,
+    "task_success_rate": 0.2
+  },
+  {
+    "ttl_seconds": 60.0,
+    "hit_rate": 0.5311,
+    "stale_read_rate": 0.0925,
+    "stale_reads": 58,
+    "task_success_rate": 0.2
+  }
+]

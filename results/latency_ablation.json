@@ -1,0 +1,122 @@
+[
+  {
+    "regime": "no_delay_baseline",
+    "upstream_ms": 0.0,
+    "strategy": "no_cache",
+    "hit_rate": 0.0,
+    "stale_read_rate": 0.0,
+    "admissions": 0,
+    "admit_skips": 0,
+    "total_latency_ms": 0.919
+  },
+  {
+    "regime": "no_delay_baseline",
+    "upstream_ms": 0.0,
+    "strategy": "depcache",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 1.845
+  },
+  {
+    "regime": "no_delay_baseline",
+    "upstream_ms": 0.0,
+    "strategy": "depcache_adaptive",
+    "hit_rate": 0.0,
+    "stale_read_rate": 0.0,
+    "admissions": 0,
+    "admit_skips": 10,
+    "total_latency_ms": 1.589
+  },
+  {
+    "regime": "injected_0.5ms",
+    "upstream_ms": 0.5,
+    "strategy": "no_cache",
+    "hit_rate": 0.0,
+    "stale_read_rate": 0.0,
+    "admissions": 0,
+    "admit_skips": 0,
+    "total_latency_ms": 14.261
+  },
+  {
+    "regime": "injected_0.5ms",
+    "upstream_ms": 0.5,
+    "strategy": "depcache",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 9.674
+  },
+  {
+    "regime": "injected_0.5ms",
+    "upstream_ms": 0.5,
+    "strategy": "depcache_adaptive",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 9.944
+  },
+  {
+    "regime": "injected_20ms",
+    "upstream_ms": 20.0,
+    "strategy": "no_cache",
+    "hit_rate": 0.0,
+    "stale_read_rate": 0.0,
+    "admissions": 0,
+    "admit_skips": 0,
+    "total_latency_ms": 243.95
+  },
+  {
+    "regime": "injected_20ms",
+    "upstream_ms": 20.0,
+    "strategy": "depcache",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 144.112
+  },
+  {
+    "regime": "injected_20ms",
+    "upstream_ms": 20.0,
+    "strategy": "depcache_adaptive",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 143.955
+  },
+  {
+    "regime": "injected_250ms",
+    "upstream_ms": 250.0,
+    "strategy": "no_cache",
+    "hit_rate": 0.0,
+    "stale_read_rate": 0.0,
+    "admissions": 0,
+    "admit_skips": 0,
+    "total_latency_ms": 3006.522
+  },
+  {
+    "regime": "injected_250ms",
+    "upstream_ms": 250.0,
+    "strategy": "depcache",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 1756.01
+  },
+  {
+    "regime": "injected_250ms",
+    "upstream_ms": 250.0,
+    "strategy": "depcache_adaptive",
+    "hit_rate": 0.5,
+    "stale_read_rate": 0.0,
+    "admissions": 5,
+    "admit_skips": 0,
+    "total_latency_ms": 1755.986
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "repeats": 5,
+  "scalability": [
+    {
+      "entries": 100,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0549,
+      "lookup_iqr_ms": 0.0042,
+      "avg_invalidation_ms": 0.0449,
+      "invalidation_iqr_ms": 0.0021,
+      "rss_baseline_mb": 33.4,
+      "rss_populated_mb": 33.57,
+      "rss_delta_mb": 0.17,
+      "rss_delta_iqr_mb": 0.0,
+      "kb_per_entry": 1.72,
+      "kb_per_entry_iqr": 0.04
+    },
+    {
+      "entries": 1000,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0548,
+      "lookup_iqr_ms": 0.0017,
+      "avg_invalidation_ms": 0.0455,
+      "invalidation_iqr_ms": 0.0059,
+      "rss_baseline_mb": 33.4,
+      "rss_populated_mb": 34.97,
+      "rss_delta_mb": 1.57,
+      "rss_delta_iqr_mb": 0.01,
+      "kb_per_entry": 1.6,
+      "kb_per_entry_iqr": 0.01
+    },
+    {
+      "entries": 10000,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0571,
+      "lookup_iqr_ms": 0.0061,
+      "avg_invalidation_ms": 0.0464,
+      "invalidation_iqr_ms": 0.0022,
+      "rss_baseline_mb": 33.39,
+      "rss_populated_mb": 48.65,
+      "rss_delta_mb": 15.25,
+      "rss_delta_iqr_mb": 0.0,
+      "kb_per_entry": 1.56,
+      "kb_per_entry_iqr": 0.0
+    },
+    {
+      "entries": 100000,
+      "repeats": 5,
+      "avg_lookup_ms": 0.0606,
+      "lookup_iqr_ms": 0.0027,
+      "avg_invalidation_ms": 0.0515,
+      "invalidation_iqr_ms": 0.0063,
+      "rss_baseline_mb": 33.4,
+      "rss_populated_mb": 192.85,
+      "rss_delta_mb": 159.45,
+      "rss_delta_iqr_mb": 0.0,
+      "kb_per_entry": 1.63,
+      "kb_per_entry_iqr": 0.0
+    }
+  ]
+}
