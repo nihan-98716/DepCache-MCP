@@ -1,0 +1,35 @@
+# Complete transitive Python 3.11.2 (validated with pip 24.2) dependency + build-backend lockfile for DepCache-MCP v1.4.4
+# Install for exact deterministic reproduction:
+#   pip install -r requirements-lock.txt && pip install --no-build-isolation --no-deps -e .
+anyio==4.14.2
+certifi==2026.1.4
+contourpy==1.3.1
+coverage==7.18.0
+cycler==0.12.1
+exceptiongroup==1.1.0
+fonttools==4.61.1
+h11==0.14.0
+httpcore==0.16.3
+httpx==0.23.3
+idna==3.11
+iniconfig==2.3.1
+kiwisolver==1.4.9
+matplotlib==3.10.1
+numpy==2.1.3
+packaging==24.0
+pillow==11.1.0
+pluggy==1.7.0
+Pygments==2.19.2
+pyparsing==3.2.1
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+python-dateutil==2.9.0.post0
+rfc3986==1.5.0
+scipy==1.15.2
+setuptools==80.9.0
+six==1.17.0
+sniffio==1.2.0
+sqlglot==30.40.0
+typing_extensions==4.15.0
+wheel==0.45.1
