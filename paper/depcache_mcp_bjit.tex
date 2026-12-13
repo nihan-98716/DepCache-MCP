@@ -1,0 +1,463 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[labelfont=bf,labelsep=space]{caption}
+\renewcommand{\figurename}{Fig.}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{https://doi.org/#1}}
+
+\definecolor{primary}{RGB}{30,58,95}
+\definecolor{accent}{RGB}{15,118,110}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=accent,
+  pdftitle={DepCache-MCP: Mutation-Aware Dependency-Graph Caching with Proxy-Overhead and Churn-Aware Admission for Model Context Protocol Tool Calls},
+  pdfauthor={Anonymous}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{gray}DepCache-MCP: Mutation-Aware Dependency-Graph Caching for MCP}
+\fancyhead[R]{\footnotesize\color{gray}Double-Blind Manuscript}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{primary} DepCache-MCP: Mutation-Aware Dependency-Graph Caching with Proxy-Overhead and Churn-Aware Admission for Model Context Protocol Tool Calls\par}
+  \vspace{10pt}
+  {\large Anonymous Author(s)\par}
+  {\small\itshape Double-Blind Peer Review Submission\par}
+  {\small\itshape Target Journal: International Journal of Information Technology (BJIT, Springer Nature)\par}
+\end{center}
+
+\vspace{4pt}
+\noindent\colorbox{primary!6}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{4pt}
+    \textbf{\color{primary}Abstract.} Large Language Model (LLM) agents interact with filesystems, relational databases, and Representational State Transfer (REST) services via the Model Context Protocol (MCP), repeatedly invoking identical read tools across turns. Under stateful workflows, static Time-To-Live (TTL) expiration serves stale observations after writes, whereas flush-all invalidation evicts unrelated entries. We present \textbf{DepCache-MCP}, a transparent JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 proxy targeting MCP revision 2025-03-26 that preserves completed-write Read-After-Write coherence without modifying clients or servers. DepCache-MCP combines a conservative three-tier classifier with volatile Structured Query Language (SQL) detection and memoized Abstract Syntax Tree (AST) parsing, canonical Uniform Resource Identifier (URI) extractors (\texttt{fs://}, \texttt{sql://}, \texttt{api://}), hierarchical exact/ancestor/subtree invalidation, locked per-URI epoch versioning, and \textbf{DepCache-Adaptive}, a zero-LLM overhead and churn admission controller. Across a deterministic 60-task replay benchmark (3,460 executions), DepCache-MCP achieves \textbf{45.5\% hit rate}, \textbf{0.00\% stale reads}, \textbf{100.0\% assertion pass}, and \textbf{+40.99\% pooled latency reduction} (\textbf{+41.12\%} latency-injected REST, \textbf{+24.79\%} \texttt{stdio} SQLite, break-even \textbf{$-$1.96\%} \texttt{stdio} Filesystem; \textbf{+54.93\%} two-agent; $p = 1.94\times 10^{-8}$), whereas Naive-TTL incurs \textbf{9.25\% stale reads}. In \textbf{450 live closed-loop LLM runs} (cloud Nemotron-3.5-Super-VL and local Qwen2.5-3B) and validation against third-party \texttt{@modelcontextprotocol/server-filesystem} and \texttt{mcp-server-sqlite}, DepCache-MCP maintains \textbf{0.00\% stale reads}, cuts tool latency by \textbf{9.7--20.4\%}, and eliminates Naive-TTL's stale-read retry spiral (\textbf{2.60$\times$ tokens}, \textbf{1.95$\times$ wall time}). Scalability tests show flat \textbf{0.04--0.06\,ms} median lookup/invalidation up to 100,000 entries.
+\vspace{4pt}
+  }%
+}
+
+\vspace{6pt}
+\noindent\textbf{\color{primary}Keywords:} Model Context Protocol (MCP); LLM Agent Systems; Dependency-Graph Caching; Cache Coherence; Adaptive Admission Control; JSON-RPC 2.0 Proxy.
+
+\section{Introduction}
+\label{sec:intro}
+
+The Model Context Protocol (MCP) has emerged as a standard JSON-RPC 2.0 interface decoupling Large Language Model (LLM) agents from external tools, filesystems, relational databases, and REST services \cite{mcp2025spec,jsonrpc2010}. As tool-augmented coding, data-analysis, and multi-agent workflow systems scale to long-horizon tasks and shared workspaces \cite{yao2023react,schick2023toolformer,jimenez2024swebench,yang2024sweagent,hong2024metagpt,liu2024agentbench,wang2025openhands}, repeated tool I/O becomes a significant latency bottleneck: agents repeatedly read unchanged configuration files, list directories, query reference tables, or fetch issue metadata across turns.
+
+Despite substantial progress in LLM prompt, KV-cache, and remote knowledge caching \cite{bang2023gptcache,gim2024promptcache,zheng2024sglang,ruan2026cortex}, caching at the \emph{tool-execution boundary} is fundamentally harder because agent trajectories interleave reads with state-mutating operations (\texttt{write\_file}, \texttt{UPDATE}/\texttt{DELETE}, \texttt{update\_issue}). Recent remote data caching systems such as Cortex \cite{ruan2026cortex} accelerate read-intensive knowledge access via semantic-aware caching, and recent unpublished preprints on tool-call caching (e.g., ToolCaching, Zhai et al., 2026, arXiv:2601.15335) focus on read-only calls while explicitly excluding state-mutating actions from caching. Moreover, coarse server-supplied MCP metadata hints alone are advisory rather than transactional guarantees, leaving cross-call cache coherence unaddressed.
+
+This creates a sharp trilemma for stateful MCP deployments:
+\begin{enumerate}
+  \item \textbf{Pass-Through (\texttt{No-Cache})} guarantees freshness but pays full IPC or network latency on every repeated read.
+  \item \textbf{Static TTL (\texttt{Naive-TTL})} yields high hit rates but serves stale observations whenever a mutation occurs within the TTL window, causing post-write verification checks to fail.
+  \item \textbf{Conservative Flush-All (\texttt{Flush-All})} preserves coherence by clearing the entire cache on every mutation, but destroys unrelated hot entries (e.g., evicting \texttt{src/config.py} when \texttt{src/auth.py} is edited, or flushing \texttt{products} when \texttt{orders} is updated).
+\end{enumerate}
+
+Beyond coherence, unconditional caching exposes two practical regimes where naive admission is counterproductive: (i) ultra-fast in-process tools whose execution time is smaller than the proxy's own parsing and hashing cost, and (ii) write-heavy, high-churn resources where admitted entries are invalidated before reuse.
+
+To address these challenges, we design, formally analyze, and empirically evaluate \textbf{DepCache-MCP}, a transparent JSON-RPC 2.0 caching proxy deliberately pinned to MCP revision \texttt{2025-03-26} (client-originated \texttt{tools/call} request/response subset with \texttt{initialize} and \texttt{Mcp-Session-Id}; newer stateless revisions such as \texttt{2026-07-28} are outside the tested scope) that operates between compatible MCP clients and servers without modifying either endpoint. Rather than claiming novelty for adaptive admission in general, our contributions center on \emph{mutation-aware cross-call coherence} and \emph{zero-LLM systems-level admission}:
+\begin{enumerate}
+  \item \textbf{Mutation-Aware Hierarchical Dependency-Graph Invalidation:} A conservative three-tier classifier (where mutating verbs and destructive hints strictly override untrusted \texttt{readOnlyHint} flags, and volatile SQL functions bypass caching) coupled with typed canonical Resource-URI extractors (\texttt{fs://}, \texttt{sql://}, \texttt{api://}), SQL schema-level (\texttt{\_\_schema\_\_}) tracking, and wildcard-global read invalidation.
+  \item \textbf{Locked Per-URI Epoch Concurrency Guard with Scoped Formal Guarantees:} A before-and-after epoch-versioning protocol that snapshots exact, subtree, and mutation epochs prior to upstream reads and aborts stale fills (\texttt{STALE\_ABORT}) under concurrent mutations, backed by a scoped Read-After-Write coherence proof (Theorem~\ref{thm:soundness}) and asymptotic complexity bounds distinguishing hash-probe vs.\ payload and directory-scan costs (Theorem~\ref{thm:complexity}).
+  \item \textbf{Secondary Contribution — Zero-LLM Proxy-Overhead and Churn-Aware Admission (\texttt{DepCache-Adaptive}):} A lightweight online controller using a break-even latency-to-overhead gate ($\widehat{L}_{\mathrm{up}} \ge \gamma \cdot \widehat{L}_{\mathrm{proxy}}$) and an exponentially decayed per-URI churn gate ($\rho(u) \ge \theta_{\mathrm{churn}}$) requiring zero LLM calls.
+  \item \textbf{Multi-Tier Empirical Validation (Replay, 450 Live LLM Runs, and Third-Party MCP Servers):} A deterministic 60-task replay benchmark (692 unique steps; 3,460 executions) backed by Shadow-Oracle verification, raw-JSONL recomputation audits, and 89 automated tests (95\% line coverage), complemented by 450 closed-loop live LLM runs across cloud (\texttt{nvidia/nemotron-3.5-super-vl-120b-a12b}) and edge (\texttt{qwen2.5:3b}) models with independent disk/DB graders, plus end-to-end validation against official third-party \texttt{@modelcontextprotocol/server-filesystem} (v2.4.3) and \texttt{mcp-server-sqlite} (v0.1.0).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+Caching and state management for LLM agents span four active research threads: (1) LLM inference and semantic prompt caching, (2) tool-call caching and agent--tool boundary safety, (3) agent context/memory hierarchy management, and (4) classical dependency-based web and database caching.
+
+\textbf{LLM Inference, KV-Cache \& Semantic Caching.} Serving engines such as vLLM PagedAttention \cite{kwon2023vllm}, Prompt Cache \cite{gim2024promptcache}, SGLang RadixAttention \cite{zheng2024sglang}, and CacheBlend \cite{yao2025cacheblend} accelerate prefill and memory utilization via KV-cache paging, prefix reuse, and selective fusion, while GPTCache \cite{bang2023gptcache} caches LLM completions by embedding similarity. These systems optimize token generation inside the inference engine, but treat external tool outputs as opaque strings and provide no invalidation mechanism when tools mutate external state.
+
+\textbf{Tool-Use Agents \& Tool-Call Caching.} Modern tool-calling agents and benchmarks---spanning Toolformer \cite{schick2023toolformer}, Gorilla \cite{patil2024gorilla}, ToolLLM \cite{qin2024toolllm}, AgentBench \cite{liu2024agentbench}, SWE-agent \cite{yang2024sweagent}, MetaGPT \cite{hong2024metagpt}, and OpenHands \cite{wang2025openhands}---rely on multi-turn read--mutate--verify loops over filesystems, databases, and APIs. At the caching layer, Cortex \cite{ruan2026cortex} accelerates LLM agent access to remote knowledge sources through semantic-aware caching, achieving substantial throughput gains on read-intensive search and coding workloads without addressing arbitrary cross-tool state mutations. In parallel, recent unpublished preprints on LLM tool-call caching (e.g., ToolCaching, Zhai et al., 2026, arXiv:2601.15335) investigate semantic feature extraction and multi-armed-bandit admission for read-only tool calls while excluding state-mutating actions from caching. DepCache-MCP complements these approaches by enforcing deterministic runtime resource-level invalidation and epoch-guarded cache coherence directly at the MCP JSON-RPC 2.0 layer with zero LLM involvement.
+
+\textbf{Agent Context Assembly.} ContextPipe \cite{contextpipe2026} applies database-inspired operators to optimize what enters the LLM context window for long-horizon agents (reporting 31\% token reduction and 9\% response-time reduction). DepCache-MCP is orthogonal: it operates below the LLM at the MCP transport boundary, reducing upstream tool latency without altering prompts or model weights.
+
+\textbf{Classical Dependency-Based Caching \& Admission.} Dynamic web dependency graphs \cite{challenger1999scalable}, mid-tier SQL caches (MTCache \cite{larson2004midtier}), distributed lease-based invalidation in Memcache \cite{nishtala2013memcache}, and frequency-based admission (TinyLFU \cite{einziger2017tinylfu}) inspire our design. DepCache-MCP adapts these principles to heterogeneous MCP tool calls where resource dependencies must be inferred dynamically across filesystem paths, SQL ASTs, and REST routes, and pairs them with a zero-LLM latency-to-overhead and per-URI churn gate.
+
+\begin{table}[!htbp]
+\centering
+\caption{Qualitative comparison of DepCache-MCP against representative published LLM caching, context, and classical mid-tier caching systems.}
+\label{tab:related}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X c c c c c}
+\toprule
+\textbf{System / Work} & \textbf{Primary Layer} & \textbf{Mut.-Aware} & \textbf{URI Graph} & \textbf{Epoch Guard} & \textbf{Adaptive Admit} & \textbf{Zero-LLM} \\
+\midrule
+GPTCache \cite{bang2023gptcache} & Semantic LLM output & No & No & No & No & Yes \\
+SGLang / PromptCache \cite{zheng2024sglang,gim2024promptcache} & Transformer KV prefix & No & No & No & No & No \\
+Cortex \cite{ruan2026cortex} & Remote knowledge cache & No & No & No & Semantic & No \\
+ContextPipe \cite{contextpipe2026} & Context assembly & Partial & No & No & No & No \\
+MTCache / Memcache \cite{larson2004midtier,nishtala2013memcache} & SQL / KV mid-tier & Domain-only$^\dagger$ & No & Lease / View & No & Yes \\
+\textbf{DepCache-MCP (Ours)} & \textbf{MCP JSON-RPC proxy} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Overhead/Churn} & \textbf{Yes} \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\raggedright\scriptsize $^\dagger$MTCache tracks SQL materialized views and Memcache uses explicit application-side keys/leases; neither infers cross-domain filesystem, SQL AST, and REST dependencies from opaque JSON-RPC tool calls.
+\end{table}
+
+\section{System Architecture and Formal Model}
+\label{sec:arch}
+
+DepCache-MCP operates as a drop-in JSON-RPC 2.0 proxy targeting MCP revision \texttt{2025-03-26} \cite{mcp2025spec} over \texttt{stdio} pipes (using a background stdout reader with wire-ID response dispatching for client-originated request/response exchanges; unsolicited server-initiated notifications and server-originated requests are outside the tested proxy subset) or a tested Streamable HTTP POST subset (supporting \texttt{application/json} and \texttt{text/event-stream} SSE responses with \texttt{MCP-Protocol-Version} and \texttt{Mcp-Session-Id} headers; full session-expiry recovery and server-initiated messages are outside the tested scope) (Fig.~\ref{fig:arch}). During session initialization, it forwards \texttt{initialize} and intercepts \texttt{tools/list} responses to register tool schemas. On every subsequent \texttt{tools/call}, it executes a five-stage pipeline: classification, canonical Resource-URI extraction, adaptive admission gating, dependency-graph invalidation, and epoch-guarded cache lookup/fill.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_architecture_depgraph.png}
+  \caption{DepCache-MCP transparent JSON-RPC 2.0 proxy architecture showing the five-stage pipeline, hierarchical Resource-URI dependency graph, epoch-guarded LRU store, and adaptive overhead/churn admission controller}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Conservative Three-Tier Deterministic Tool Classifier}
+To guarantee soundness across multi-server deployments even when connected to untrusted MCP servers, \texttt{ToolClassifier} maintains a server-scoped \texttt{(server\_id, tool\_name)} metadata registry so identically named tools from distinct servers never overwrite each other's annotations or trust status, mapping each call $(t, \text{args})$ to one of four disjoint classes: $\mathcal{C} = \{\text{\texttt{READ}}, \text{\texttt{MUTATE}}, \text{\texttt{MUTATE\_GLOBAL}}, \text{\texttt{VOLATILE}}\}$ using strict conservative precedence:
+\begin{itemize}
+  \item \textbf{Conservative Annotations \& Mutating Verbs (Highest Precedence):} Consistent with MCP SDK guidance that annotations are advisory hints rather than security guarantees, negative/destructive hints (\texttt{destructiveHint=true} or \texttt{readOnlyHint=false}) always force \texttt{MUTATE}. Next, mutating verb tokens (\texttt{write}, \texttt{edit}, \texttt{delete}, \texttt{update}, \texttt{insert}, \texttt{rename}, \texttt{set}, \texttt{close}, etc.) strictly override volatile tokens, read verbs, and any untrusted \texttt{readOnlyHint=true}---ensuring mutating tools with volatile words (e.g., \texttt{update\_timestamp}, \texttt{delete\_random\_file}, \texttt{set\_health\_status}, \texttt{update\_metrics}) always trigger invalidation and epoch bumps rather than bypassing coherence.
+  \item \textbf{Volatile Denylist (Non-Mutating Tools):} Non-mutating tools whose tokenized names contain non-deterministic tokens (\texttt{time}, \texttt{now}, \texttt{uuid}, \texttt{random}, \texttt{ping}, \texttt{metrics}) map to \texttt{VOLATILE} and bypass caching.
+  \item \textbf{Read Verbs \& Trusted-Only Positive Hints:} Pure read verbs (\texttt{read}, \texttt{get}, \texttt{list}, \texttt{search}, \texttt{grep}, \texttt{describe}) map to \texttt{READ}; positive \texttt{readOnlyHint=true} on opaque tool names is honored \emph{only} for explicitly trusted servers (\texttt{trusted\_servers}).
+  \item \textbf{Scoped Runtime SQL Guard \& Volatile-SQL Detection:} For SQL tools (explicit keys \texttt{sql}, \texttt{statement}, \texttt{sql\_query}, or \texttt{query} on designated SQL tools---so REST \texttt{search\_issues(query=...)} is never misparsed as SQL), the SQL statement is classified \emph{before} tool-name volatility: \texttt{EXPLAIN [QUERY PLAN]} is unwrapped, DML/DDL statements always map to \texttt{MUTATE} (even when referencing \texttt{CURRENT\_TIMESTAMP}), non-deterministic read queries (\texttt{RANDOM()}, \texttt{CURRENT\_TIMESTAMP}, \texttt{DATETIME('now')}, \texttt{LAST\_INSERT\_ROWID()}) map to \texttt{VOLATILE}, clean single-statement \texttt{SELECT ... FROM ...} reads take a sound fast path, and remaining queries use 4,096-entry LRU-memoized \texttt{sqlglot} AST parsing (unparseable SQL defaults to \texttt{MUTATE\_GLOBAL}).
+  \item \textbf{Safe-by-Default Fallback:} Unrecognized tools default conservatively to \texttt{MUTATE\_GLOBAL}.
+\end{itemize}
+
+\subsection{Typed Canonical Resource-URI Extractors and Security Scoping}
+\texttt{ResourceURIExtractor} maps each tool invocation to a structured tuple $E(t, \text{args}) = (U_{\mathrm{exact}}, U_{\mathrm{anc}}, U_{\mathrm{sub}}, g_{\mathrm{global}}, d_{\mathrm{dir}})$:
+\begin{itemize}
+  \item \textbf{Filesystem (\texttt{fs://}):} Paths are canonicalized via C-level \texttt{os.path.realpath} relative to workspace root, resolving \texttt{..} segments and symlinks. Directory scans (\texttt{list\_dir}, \texttt{grep\_search}, \texttt{glob}) register \texttt{fs://<dir>/} and \texttt{subtree:fs://<dir>/}; parent directories up to root populate $U_{\mathrm{anc}}$ via string slicing. The directory-op flag $d_{\mathrm{dir}}$ is set only for directory/subtree mutations (\texttt{rmdir}, \texttt{rename}, or actual directory targets), never for single-file \texttt{delete\_file}.
+  \item \textbf{SQLite / SQL (\texttt{sql://}):} Physical table names across \texttt{SELECT}, \texttt{JOIN}, subqueries, and DML are extracted via memoized \texttt{sqlglot} AST traversal (filtering out CTE aliases) into \texttt{sql://<db>/<table>}. Schema inspection tools (\texttt{list\_tables}, \texttt{describe\_table}) and catalog queries (\texttt{sqlite\_master}) bind to a dedicated \texttt{sql://<db>/\_\_schema\_\_} URI, which \texttt{CREATE}/\texttt{DROP}/\texttt{ALTER} DDL statements invalidate without evicting unrelated table reads.
+  \item \textbf{REST / Issue Trackers (\texttt{api://}):} Explicit routes or inferred collection/ID pairs are namespaced by server identifier (e.g., \texttt{get\_issue(issue\_id=42)} $\rightarrow$ \texttt{api://<server\_id>/issues/42}), registering item URIs in $U_{\mathrm{exact}}$ and parent collections (\texttt{api://<server\_id>/issues/}) in $U_{\mathrm{anc}}$; collection reads (\texttt{list\_issues}, \texttt{search\_issues}) register \texttt{subtree:api://<server\_id>/issues/} so distinct REST servers never over-invalidate each other.
+  \item \textbf{Wildcard Global Reads:} If no resource URI can be extracted for a \texttt{READ} ($g_{\mathrm{global}} = \text{true}$), the key is registered in a wildcard set $\mathcal{G}_{\mathrm{read}}$ invalidated by \emph{any} subsequent mutation, eliminating silent staleness on unknown-resource reads.
+\end{itemize}
+
+Canonical cache keys incorporate an optional authenticated principal or tenant scope $p$ (defaulting to \texttt{"default"} when omitted) alongside server, tool, and canonicalized arguments: $k = \text{SHA-256}(p \,\|\, \texttt{server\_id} \,\|\, \texttt{tool\_name} \,\|\, \text{JSON}_{\text{sorted}}(\text{args}_{\text{canon}}))$. Because missing identities map to the shared \texttt{"default"} scope, multi-user deployments explicitly rely on trusted upstream authentication middleware to supply a stable, non-empty authenticated \texttt{principal\_id} on every request so unauthenticated or missing identities cannot cause cross-user cache sharing.
+
+\subsection{Hierarchical Dependency Graph and Locked Epoch Versioning}
+\texttt{DependencyGraph} maintains bidirectional hash indices $\mathcal{I}_{\mathrm{exact}}$, $\mathcal{I}_{\mathrm{sub}}$, reverse key-to-URI sets, and the wildcard global-read set $\mathcal{G}_{\mathrm{read}}$. When a mutation $m$ succeeds with extraction $E(m)$: (1) if $g_{\mathrm{global}} = \text{true}$, all cached keys are evicted; (2) otherwise, all wildcard keys in $\mathcal{G}_{\mathrm{read}}$, all exact matches in $\mathcal{I}_{\mathrm{exact}}[u]$, and all ancestor/subtree listeners in $\mathcal{I}_{\mathrm{sub}}[a]$ are evicted, plus prefix matches only when $d_{\mathrm{dir}} = \text{true}$.
+
+\textbf{Preventing Concurrent TOCTOU Races.} When a read miss overlaps with a concurrent mutation, a stale pre-mutation response could arrive after invalidation completes. DepCache-MCP prevents stale fills using monotonic per-URI epochs $\epsilon[u]$, a global epoch $\epsilon_{\mathrm{glob}}$, and an any-mutation epoch $\epsilon_{\mathrm{any}}$ (for wildcard global reads) (Table~\ref{tab:algo1}): every read miss snapshots its relevant epochs under an async lock \emph{before} calling upstream; every mutation—regardless of cache occupancy or adaptive mode—acquires the lock and increments affected epochs both \emph{before} and \emph{after} upstream execution; and the read miss commits \emph{only if} all snapshotted epochs match verbatim (otherwise \texttt{STALE\_ABORT}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Algorithm 1: Locked Epoch-Guarded Coherent Execution and Adaptive Admission in DepCache-MCP.}
+\label{tab:algo1}
+\footnotesize
+\begin{tabularx}{\linewidth}{r X}
+\toprule
+\multicolumn{2}{l}{\textbf{Input:} Principal $p$, server $s$, tool $t$, args, upstream $F_{\mathrm{up}}$, strategy $\sigma \in \{\text{\texttt{DEPCACHE}}, \text{\texttt{DEPCACHE\_ADAPTIVE}}\}$} \\
+\midrule
+1: & If $\sigma = \text{\texttt{NO\_CACHE}}$: \textbf{return} $F_{\mathrm{up}}()$ \hfill \emph{// instrumented pass-through baseline} \\
+2: & $c \leftarrow \text{Classify}(t, \text{args}, s)$; if $c = \text{\texttt{VOLATILE}}$: \textbf{return} $F_{\mathrm{up}}()$ \\
+3: & If $\sigma = \text{\texttt{DEPCACHE\_ADAPTIVE}}$ and $c = \text{\texttt{READ}}$ and $\text{FastBypass}(s, t)$: \\
+4: & \quad $r, L_{\mathrm{up}} \leftarrow \text{TimedCall}(F_{\mathrm{up}})$; update $\widehat{L}_{\mathrm{up}}(s, t)$; \textbf{return} $r$ \hfill \emph{// \texttt{ADMIT\_SKIP}, auto-recovers on slowdown} \\
+5: & $E \leftarrow \text{ExtractURIs}(t, \text{args}, s)$; if $c = \text{\texttt{MUTATE\_GLOBAL}}$: $E.\text{is\_global} \leftarrow \text{true}$ \\
+6: & \textbf{if} $c \in \{\text{\texttt{MUTATE}}, \text{\texttt{MUTATE\_GLOBAL}}\}$ \textbf{then} \\
+7: & \quad Lock: $\text{BumpEpochs}(E)$ \hfill \emph{// bumps $\epsilon_{\mathrm{any}}$, target $\epsilon[u]$, and $\epsilon_{\mathrm{glob}}$ if global/dir} \\
+8: & \quad $r \leftarrow F_{\mathrm{up}}()$ \\
+9: & \quad \textbf{finally} Lock: $\text{ObserveWriteChurn}(E)$; $\text{BumpEpochs}(E)$; $\text{Evict}(\text{DepGraph.Invalidate}(E))$ \hfill \emph{// runs even on error/exception} \\
+10: & \quad \textbf{return} $r$ \\
+11: & \textbf{else} \hfill \emph{// \texttt{READ} path} \\
+12: & \quad $k \leftarrow \text{CanonicalKey}(p, s, t, \text{args}, E)$ \\
+13: & \quad Lock: if $k \in \text{Store}$: $\text{ObserveReadChurn}(E)$; \textbf{return} $\text{DeepCopy}(\text{Store}[k])$ \hfill \emph{// \texttt{HIT}} \\
+14: & \quad Lock: $\mathcal{S}_{\mathrm{pre}} \leftarrow \text{SnapshotEpochs}(E)$ \hfill \emph{// includes $\epsilon_{\mathrm{any}}$ when $E$ is unscoped/global} \\
+15: & \quad $r, L_{\mathrm{up}} \leftarrow \text{TimedCall}(F_{\mathrm{up}})$ \\
+16: & \quad If $\text{IsError}(r)$: \textbf{return} $r$ \hfill \emph{// \texttt{ERROR\_SKIP}} \\
+17: & \quad Lock: update $\widehat{L}_{\mathrm{up}}(s, t), \widehat{L}_{\mathrm{proxy}}(s, t)$, and $\text{ObserveReadChurn}(E)$ \\
+18: & \quad \quad If $\neg\text{EpochsMatch}(\mathcal{S}_{\mathrm{pre}})$: \textbf{return} $r$ \hfill \emph{// \texttt{STALE\_ABORT}} \\
+19: & \quad \quad If $\sigma = \text{\texttt{DEPCACHE\_ADAPTIVE}}$ and $\neg\text{ShouldAdmit}(s, t, E)$: \textbf{return} $r$ \hfill \emph{// \texttt{ADMIT\_SKIP}} \\
+20: & \quad \quad $\text{Store}[k] \leftarrow \text{DeepCopy}(r)$; $\text{DepGraph.Register}(k, E)$; $\text{EvictLRUIfFull}()$; \textbf{return} $r$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scoped Formal Soundness and Complexity Guarantees}
+
+\begin{theorem}[Scoped Read-After-Write Coherence]
+\label{thm:soundness}
+Suppose (i) all relevant state mutations on a resource pass through DepCache-MCP, (ii) the classifier is sound and server \texttt{tools/list} schemas remain fixed during a proxy session, (iii) the URI extractor is sound and complete over the supported direct-resource subset---specifically direct-table SQL statements (excluding SQL views, triggers, foreign-key cascades, and side-effectful UDFs), canonical path-based filesystem operations (excluding hard-link inode aliasing), and single-item or collection-wide REST operations (or conservatively sets $g_{\mathrm{global}} = \text{true}$), and (iv) distinct authenticated principals are isolated via $p$. Because post-attempt epoch bumps and invalidation execute unconditionally in a \texttt{finally} block even if a mutation returns an error or raises an exception, no cached \texttt{HIT} served at time $t_h > t_m^{\mathrm{end}}$ after any completed conflicting mutation attempt $m$ can reflect a state prior to $m$ (completed-write Read-After-Write coherence; reads overlapping an in-flight mutation linearize according to concurrency order, while racing cache fills are aborted via \texttt{STALE\_ABORT}).
+\end{theorem}
+\begin{proof}
+Consider a read $r$ committed with key $k$ and later served as a \texttt{HIT} at $t_h$, while a conflicting mutation $m$ executes over $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ with $t_m^{\mathrm{end}} < t_h$.
+\emph{Case 1 ($k$ committed before $m$ finished):} Line~9 unconditionally acquires the lock in its \texttt{finally} block after upstream execution (even on error or exception) and invokes $\text{DepGraph.Invalidate}(E(m))$. By assumption~(iii), either $E(m)$ overlaps $r$'s exact/ancestor/subtree URI, $E(m).\text{is\_global}=\text{true}$, or $k \in \mathcal{G}_{\mathrm{read}}$; in all subcases $k$ is evicted before $t_m^{\mathrm{end}} < t_h$, contradicting a \texttt{HIT} at $t_h$.
+\emph{Case 2 ($m$ overlaps an in-flight read $r$):} Line~7 bumps $\epsilon_{\mathrm{any}}$ and all affected URI/global epochs under the lock before $m$ runs upstream, and Line~9 bumps them again on completion. Thus $\text{EpochsMatch}(\mathcal{S}_{\mathrm{pre}})$ at Line~18 returns \texttt{false} (\texttt{STALE\_ABORT}), preventing stale insertion.
+\emph{Case 3 (Adaptive skip):} Lines~4 and~19 return fresh upstream data without mutating \texttt{Store}.
+\end{proof}
+
+\begin{theorem}[Asymptotic Time and Space Complexity]
+\label{thm:complexity}
+Let $N$ be the number of cached entries, $|U|$ the number of tracked URIs, $k_{\mathrm{ev}}$ the number of keys invalidated by mutation $m$ (including $|\mathcal{G}_{\mathrm{read}}|$ wildcard reads), and $d = |U_{\mathrm{exact}}(m) \cup U_{\mathrm{anc}}(m)|$ the path depth or table count of $m$. Then:
+(i) The hash-table lookup probe and LRU update run in $O(1)$ expected time (while full request handling adds input- and payload-dependent canonical serialization, SHA-256 hashing, and response deep-copying in $O(|\text{args}| + |P_k|)$);
+(ii) Selective invalidation for file, SQL-table, and REST mutations ($d_{\mathrm{dir}} = \text{false}$) runs in $O(d + k_{\mathrm{ev}})$ expected time, independent of $N$; directory/subtree mutations ($d_{\mathrm{dir}} = \text{true}$) scan tracked URIs in $O(|U| + k_{\mathrm{ev}})$;
+(iii) Memory footprint is $O\big(\sum_{j=1}^{N} (|P_j| + |U(j)|)\big)$, linear in $N$ and payload size.
+\end{theorem}
+
+\subsection{Zero-LLM Proxy-Overhead and Churn-Aware Admission (\texttt{DepCache-Adaptive})}
+\texttt{DepCache-Adaptive} augments DepCache-MCP with two lightweight online gates requiring zero LLM inference:
+\begin{enumerate}
+  \item \textbf{Break-Even Latency-to-Overhead Gate:} For each $(s, t)$, the controller maintains EMAs ($\alpha = 0.3$) of upstream latency $\widehat{L}_{\mathrm{up}}(s, t)$ and proxy miss overhead $\widehat{L}_{\mathrm{proxy}}(s, t)$, admitting a tool iff:
+  \begin{equation}
+    \widehat{L}_{\mathrm{up}}(s, t) \ge \max\!\Big(\tau_{\min},\; \gamma \cdot \widehat{L}_{\mathrm{proxy}}(s, t)\Big)
+    \label{eq:latgate}
+  \end{equation}
+  with default $\gamma = 2.0$ and $\tau_{\min} = 0$. After 2 warmup samples, sub-threshold tools take a fast-path read bypass (Lines~3--4) that skips URI extraction and hashing while continuing to sample $\widehat{L}_{\mathrm{up}}(s, t)$ so upstream slowdowns automatically re-enable caching.
+  \item \textbf{Decayed Per-URI Churn Gate:} For each exact URI $u$, exponentially decayed read/write counts ($R(u), W(u)$, decay $\lambda = 0.95$) compute $\rho(u) = R(u) / (R(u) + W(u)) \ge \theta_{\mathrm{churn}}$ (default $\theta_{\mathrm{churn}} = 0.45$ after $N_{\min} = 4$ observations). Decayed counts allow temporary write bursts to recover smoothly once reads resume.
+\end{enumerate}
+
+\section{Experimental Methodology}
+\label{sec:method}
+
+\textbf{MCP Server Testbed.} We built three deterministic, self-contained local MCP servers conforming to JSON-RPC 2.0:
+\begin{itemize}
+  \item \textbf{Filesystem MCP Server (\texttt{stdio} subprocess pipe):} Operates over a synthetic, deterministic 57-file Python repository fixture generated by \texttt{seed\_sample\_python\_repo()} (not a checkout of a production open-source repository) (\texttt{README.md}, \texttt{pyproject.toml}, 5 core modules, 30 submodules across \texttt{services/}/\texttt{utils/}/\texttt{models/}, 15 tests, and 5 docs), exposing \texttt{read\_file}, \texttt{list\_dir}, \texttt{grep\_search}, \texttt{stat\_file}, \texttt{write\_file}, \texttt{append\_file}, \texttt{delete\_file}, \texttt{rename\_file}, and \texttt{rmdir}.
+  \item \textbf{SQLite MCP Server (\texttt{stdio} subprocess pipe):} Operates over a 5-table relational database (\texttt{users}, \texttt{products}, \texttt{orders}, \texttt{order\_items}, \texttt{audit\_logs}), exposing \texttt{run\_sql}, \texttt{list\_tables}, and \texttt{describe\_table}.
+  \item \textbf{REST Issue-Tracker MCP Server (in-process latency-injected):} An in-process SQLite-backed 25-issue tracker with deterministic 150--350\,ms injected delay (simulating remote REST latency rather than exercising live WAN transport), exposing \texttt{list\_issues}, \texttt{get\_issue}, \texttt{search\_issues}, \texttt{create\_issue}, \texttt{update\_issue}, and \texttt{delete\_issue}.
+\end{itemize}
+
+\textbf{60-Task Deterministic Replay Suite.} We evaluate 60 reproducible multi-turn scripted traces (20 per domain; \textbf{692 unique tool-call steps}): 45 single-agent traces (33 read--mutate--verify workflows plus 12 read-only or write-at-end workflows so \texttt{Naive-TTL} is not artificially forced to 0\%) and 15 \emph{interleaved two-agent shared-workspace traces} where Agent~A and Agent~B steps execute sequentially through a shared proxy (true overlapping concurrency is verified separately via dedicated \texttt{asyncio} race tests). Replaying all 692 steps across 5 strategies yields \textbf{3,460 total strategy executions} (300 task runs; \textbf{627 reads + 65 mutations} per caching strategy). Across the 692 steps, 128 carry embedded \texttt{check\_contains} response assertions; all workspaces reset cleanly between runs.
+
+\textbf{Shadow-Oracle Verifier, Statistical Protocol \& Live Runner.} Every cache \texttt{HIT} is checked against an untimed ground-truth upstream read (\texttt{ShadowOracleHarness}) to record exact \texttt{stale\_flag} counts. We compare five strategies: instrumented pass-through baseline (\texttt{No-Cache}, 0.0005\,ms median accounting), \texttt{Naive-TTL} (30\,s), \texttt{Flush-All}, \texttt{DepCache}, and \texttt{DepCache-Adaptive}, using two-sided paired Wilcoxon signed-rank tests \cite{wilcoxon1945} and 2,000-resample 95\% bootstrap confidence intervals \cite{efron1994bootstrap}. To control family-wise error across all 23 paired comparisons ($\alpha = 0.05$), we apply Holm--Bonferroni step-down adjustment \cite{holm1979} ($p_{\mathrm{Holm}}$) across five families formalized during post-hoc statistical review (rather than pre-registered prior to data inspection): one primary pooled family ($m = 8$), three exploratory domain-latency families (Filesystem, SQLite, and REST; $m = 4$ each), and one exploratory cross-domain proxy-overhead family ($m = 3$), while also recording conservative global 23-test Holm-adjusted values ($p_{\mathrm{Holm,global}}$) in \texttt{results/summary.json}. To complement deterministic replay with real agent trajectories and external server schemas, we execute 450 closed-loop live LLM runs via \texttt{bench/runner\_live.py} (3 domains $\times$ 5 tasks $\times$ 5 strategies $\times$ 3 repetitions per model, graded by independent disk/database end-state checks) across a cloud reasoning MoE (\texttt{nvidia/nemotron-3.5-super-vl-120b-a12b} via NVIDIA NIM) and a local edge model (\texttt{qwen2.5:3b} via Ollama), and validate \texttt{StdioMCPProxy} directly against official third-party \texttt{@modelcontextprotocol/server-filesystem} (v2.4.3) and \texttt{mcp-server-sqlite} (v0.1.0) servers (Sections~\ref{sec:live_eval}--\ref{sec:thirdparty}).
+
+\textbf{Host Environment \& Execution Conditions.} All deterministic replay, ablation, and scalability benchmarks were executed on a Linux 6.12.105+ (\texttt{x86\_64}, glibc 2.36) host equipped with 2 Intel Xeon Platinum 8481C vCPUs and 7.8\,GB RAM, running Python 3.11.2 (validated with \texttt{pip 24.2}; locked \texttt{setuptools==80.9.0}, \texttt{wheel==0.45.1}) with \texttt{sqlglot==30.40.0}, \texttt{httpx==0.23.3}, \texttt{numpy==2.1.3}, \texttt{scipy==1.15.2}, \texttt{matplotlib==3.10.1}, and \texttt{pytest==9.2.0}. REST latency jitter is deterministically seeded (\texttt{rng\_seed=42}, uniform 150--350\,ms); the 60-task suite runs 1 deterministic pass per task--strategy pair (300 runs, 0 unmeasured warmup passes so cold-start and adaptive warmup costs are included), with 2,000-resample bootstrap CIs (\texttt{seed=42}).
+
+\textbf{Use of AI Assistance.} Software development, test scaffolding, code and regression-test review, statistical-methodology review, and manuscript copyediting were assisted by Google Gemini and OpenAI ChatGPT (December 2026); the authors retain full responsibility for all scientific claims and artifacts. Executable code, regression tests, statistical scripts, and raw JSONL logs were verified via automated unit, integration, and raw-log recomputation suites, while theoretical arguments and mathematical proofs were reviewed directly by the authors. All figures were programmatically generated from the supplied \texttt{matplotlib} scripts without AI-generated or AI-modified imagery.
+
+\section{Experimental Results and Ablation Analysis}
+\label{sec:results}
+
+\subsection{Main 60-Task Multi-Domain Replay Evaluation}
+Table~\ref{tab:main} and Fig.~\ref{fig:main} summarize the 60-task deterministic replay benchmark across all five strategies.
+
+\begin{table}[!htbp]
+\centering
+\caption{Main 60-task deterministic replay results (692 unique steps $\times$ 5 strategies = 3,460 executions; 627 reads and 65 mutations per caching strategy). Latency reduction is relative to the instrumented pass-through \texttt{No-Cache} baseline (48,677.54\,ms total; 0.0005\,ms median proxy).}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r r r r r r r r}
+\toprule
+\textbf{Strategy} & \textbf{Hit\%} & \textbf{Stale\%} & \textbf{Assert\%} & \textbf{Pooled} & \textbf{FS} & \textbf{SQLite} & \textbf{REST} & \textbf{Proxy (ms)} \\
+\midrule
+No-Cache (pass-through) & 0.0\% & 0.00\% & 100.0\% & 0.00\% & 0.00\% & 0.00\% & 0.00\% & 0.0005 \\
+Naive-TTL (30\,s) & 53.1\% & 9.25\% & 20.0\% & +48.92\% & +4.68\% & +10.56\% & +49.12\% & 0.0960 \\
+Flush-All & 27.4\% & 0.00\% & 100.0\% & +33.22\% & $-$16.55\% & +12.11\% & +33.39\% & 0.0796 \\
+\textbf{DepCache} & \textbf{45.5\%} & \textbf{0.00\%} & \textbf{100.0\%} & \textbf{+40.99\%} & \textbf{$-$1.96\%} & \textbf{+24.79\%} & \textbf{+41.12\%} & \textbf{0.0807} \\
+\textbf{DepCache-Adaptive} & \textbf{45.5\%} & \textbf{0.00\%} & \textbf{100.0\%} & \textbf{+40.99\%} & \textbf{$-$3.53\%} & \textbf{+28.89\%} & \textbf{+41.11\%} & \textbf{0.0847} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_main_benchmark_and_modes.png}
+  \caption{(a) Zero-stale latency reduction across Filesystem, SQLite, REST, and Pooled 60-task workloads. (b) Single-Agent (45 tasks) vs.\ Interleaved Two-Agent (15 tasks) hit rate and latency reduction}
+  \label{fig:main}
+\end{figure}
+
+\textbf{Coherence vs.\ Speedup.} \texttt{Naive-TTL} achieves a 53.1\% read hit rate but incurs \textbf{9.25\% stale reads} (58 stale hits), causing \textbf{80.0\% of replay traces to fail} their embedded response assertions (20.0\% pass rate---passing only the 12 read-only/write-at-end traces). \texttt{Flush-All} eliminates stale reads but drops hit rate to 27.4\% and degrades Filesystem latency by $-$16.55\%. Both \texttt{DepCache} and \texttt{DepCache-Adaptive} maintain \textbf{0.00\% stale reads} ($p = 1.22 \times 10^{-9}$, $p_{\mathrm{Holm}} = 9.77 \times 10^{-9}$ vs.\ \texttt{Naive-TTL}), pass all embedded assertions across all 60 deterministic replay traces (\textbf{100.0\%}), lift hit rate to \textbf{45.5\%} ($p = 1.37 \times 10^{-9}$, $p_{\mathrm{Holm}} = 9.77 \times 10^{-9}$ vs.\ \texttt{Flush-All}), and achieve \textbf{+40.99\%} (\texttt{DepCache}: 28,725.67\,ms vs.\ 48,677.54\,ms) and \textbf{+40.99\%} (\texttt{DepCache-Adaptive}: 28,726.71\,ms) pooled latency reduction ($p = 1.94 \times 10^{-8}$, $p_{\mathrm{Holm}} = 5.83 \times 10^{-8}$ for \texttt{DepCache} and $p = 2.62 \times 10^{-8}$, $p_{\mathrm{Holm}} = 5.83 \times 10^{-8}$ for \texttt{DepCache-Adaptive} vs.\ pass-through; $p = 1.73 \times 10^{-9}$, $p_{\mathrm{Holm}} = 9.77 \times 10^{-9}$ and $p = 2.37 \times 10^{-9}$, $p_{\mathrm{Holm}} = 9.77 \times 10^{-9}$ vs.\ \texttt{Flush-All}; all 8 primary pooled comparisons remain significant under global 23-test Holm correction, $p_{\mathrm{Holm,global}} \le 1.07 \times 10^{-3}$).
+
+\textbf{Per-Domain Breakdown.} Because the +40.99\% pooled latency reduction is weighted by the in-process REST tracker's deliberately injected 150--350\,ms delay (and should not be interpreted as a universal production speedup across all transports), we examine each domain independently via exploratory paired Wilcoxon families ($m = 4$ latency tests per domain with Holm--Bonferroni adjustment):
+\begin{itemize}
+  \item \textbf{REST Issue-Tracker (150--350\,ms injected delay):} \texttt{DepCache} (+41.12\%) and \texttt{DepCache-Adaptive} (+41.11\%, 45.5\% hit rate) significantly outperform both pass-through ($p = 1.91 \times 10^{-6}$, $p_{\mathrm{Holm}} = 7.63 \times 10^{-6}$) and \texttt{Flush-All} (+33.39\%, 36.5\% hit rate; $p = 4.77 \times 10^{-5}$, $p_{\mathrm{Holm}} = 9.54 \times 10^{-5}$ for both).
+  \item \textbf{SQLite (\texttt{stdio}):} Backed by the fast-path SQL guard and memoized AST extraction (0.0480\,ms median proxy for \texttt{DepCache} and 0.0496\,ms for \texttt{DepCache-Adaptive}), \texttt{DepCache} (+24.79\%) and \texttt{DepCache-Adaptive} (+28.89\%, 51.4\% hit rate) strongly outperform pass-through ($p = 1.91 \times 10^{-6}$, $p_{\mathrm{Holm}} = 7.63 \times 10^{-6}$) and \texttt{Flush-All} (+12.11\%, 25.7\% hit rate; $p = 1.05 \times 10^{-4}$, $p_{\mathrm{Holm}} = 2.10 \times 10^{-4}$ and $p = 2.53 \times 10^{-4}$, $p_{\mathrm{Holm}} = 2.53 \times 10^{-4}$).
+  \item \textbf{Filesystem (\texttt{stdio}):} On sub-millisecond local pipes, both \texttt{DepCache} ($-$1.96\%, $p = 0.277$, $p_{\mathrm{Holm}} = 0.277$) and \texttt{DepCache-Adaptive} ($-$3.53\%, $p = 0.0759$, $p_{\mathrm{Holm}} = 0.152$) statistically break even with pass-through, while both strongly outperform \texttt{Flush-All} ($-$16.55\%; $p = 2.67 \times 10^{-5}$, $p_{\mathrm{Holm}} = 1.07 \times 10^{-4}$ for \texttt{DepCache} and $p = 7.08 \times 10^{-4}$, $p_{\mathrm{Holm}} = 2.12 \times 10^{-3}$ for \texttt{DepCache-Adaptive}).
+\end{itemize}
+
+\textbf{Interleaved Two-Agent Shared-Workspace Amplification.} As shown in Fig.~\ref{fig:main}(b), caching gains increase on interleaved two-agent traces (15 tasks): \texttt{DepCache} rises from 43.0\% hit rate / +36.60\% latency reduction in single-agent mode to \textbf{53.3\% hit rate / +54.93\% latency reduction} (\texttt{DepCache-Adaptive}: +54.93\%) vs.\ \texttt{Flush-All}'s 36.7\% / +44.70\%, because Agent~B reuses Agent~A's warm reads while selective invalidation isolates Agent~A's writes.
+
+\subsection{Ablation Studies: Churn, Static TTL Collapse, and Latency Regimes}
+On the balanced 60-task suite, \texttt{DepCache-Adaptive} does not improve over static \texttt{DepCache}: both achieve a 45.5\% hit rate, with +40.99\% pooled latency reduction for both \texttt{DepCache} and \texttt{DepCache-Adaptive}, because all three testbed domains exceed the break-even latency threshold and remain below the churn cutoff. Accordingly, \texttt{DepCache-Adaptive} is framed as a secondary contribution whose value lies in the boundary regimes isolated in Table~\ref{tab:ablations} and Fig.~\ref{fig:ablations}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of ablation studies: (a) 200-call Read:Write churn sweep, (b) static TTL sweep with 3\,s simulated LLM think time, and (c) 12-call (10 reads, 2 writes) injected-delay sweep from no-delay baseline to 250\,ms.}
+\label{tab:ablations}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l l r r r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Ablation} & \textbf{Setting / Strategy} & \textbf{Hit\%} & \textbf{Stale\%} & \textbf{Adm / Skip} & \textbf{Key Outcome} \\
+\midrule
+\emph{(a) R:W Churn} & 90:10 — DepCache / Adaptive & 80.9\% / 80.9\% & 0.00\% & 33/0 vs.\ 33/0 & 0.0\% regression \\
+ & 70:30 — DepCache / Adaptive & 69.9\% / 69.9\% & 0.00\% & 44/0 vs.\ 44/0 & 0.0\% regression \\
+ & 50:50 — DepCache / Adaptive & 50.9\% / 45.3\% & 0.00\% & 52/0 vs.\ 46/12 & $-$11.5\% admissions \\
+ & \textbf{30:70 — DepCache / Adaptive} & 28.1\% / 5.3\% & \textbf{0.00\%} & \textbf{41/0 vs.\ 10/44} & \textbf{$-$75.6\% adm, $-$72.2\% evict} \\
+\midrule
+\emph{(b) TTL Sweep} & Naive-TTL = 5\,s & 7.7\% & 0.00\% & --- & 100\% assertions, hit collapses \\
+ & Naive-TTL = 30\,s & 49.6\% & 9.25\% & --- & 20\% assertions (58 stale) \\
+ & Naive-TTL = 60\,s & 53.1\% & 9.25\% & --- & 20\% assertions (58 stale) \\
+\midrule
+\emph{(c) Delay Gate} & \textbf{No-delay baseline — Dep / Adp} & 50.0\% / 0.0\% & 0.00\% & \textbf{5/0 vs.\ 0/10} & \textbf{1.84 vs.\ 1.59\,ms (NoCache 0.92\,ms)} \\
+ & 0.5\,ms injected delay — Dep / Adp & 50.0\% / 50.0\% & 0.00\% & 5/0 vs.\ 5/0 & 9.67 vs.\ 9.94\,ms (NoCache 14.26\,ms) \\
+ & 20\,ms injected delay — Dep / Adp & 50.0\% / 50.0\% & 0.00\% & 5/0 vs.\ 5/0 & 144.1 vs.\ 144.0\,ms (NoCache 244.0\,ms) \\
+ & 250\,ms injected delay — Dep / Adp & 50.0\% / 50.0\% & 0.00\% & 5/0 vs.\ 5/0 & 1756 vs.\ 1756\,ms (NoCache 3007\,ms) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_ablations_rw_ttl_latency.png}
+  \caption{Three-panel ablation analysis: (a) Read:Write churn sweep (90:10 to 30:70), (b) static TTL trade-off collapse under 3\,s LLM think time, and (c) self-calibrating break-even latency gate across no-delay to 250\,ms injected-delay simulations (20\,ms and 250\,ms emulate LAN-like and WAN-like delays)}
+  \label{fig:ablations}
+\end{figure}
+
+In Table~\ref{tab:ablations}(a), at 30:70 write-heavy churn, \texttt{DepCache-Adaptive} cuts cache admissions by 75.6\% (41 $\rightarrow$ 10) and evictions by 72.2\% (36 $\rightarrow$ 10) while trading hit rate down from 28.1\% to 5.3\%—characterizing a tunable trade-off between admission/eviction churn and opportunistic reuse. In Table~\ref{tab:ablations}(c), on the 12-call no-injected-delay baseline, \texttt{DepCache-Adaptive} automatically skips 10/10 reads (0 admissions) and reduces total latency relative to static \texttt{DepCache} (1.59\,ms vs.\ 1.84\,ms), while classification and timing overhead keep both above the pass-through baseline (0.92\,ms); at $\ge 0.5$\,ms injected delay (including LAN-like 20\,ms and WAN-like 250\,ms simulations) it matches static \texttt{DepCache} cleanly.
+
+\takeaway{Key Finding (Why Static TTL Cannot Be Tuned)}{In Table~\ref{tab:ablations}(b), shortening \texttt{Naive-TTL} to 5\,s eliminates stale reads only by collapsing hit rate to 7.7\%, whereas 30--60\,s restores hits only by dropping embedded assertion pass rate to 20.0\%. Mutation-aware dependency invalidation eliminates this trade-off.}
+
+\subsection{Scalability Stress Test (100 to 100,000 Entries)}
+Fig.~\ref{fig:scale} and Table~\ref{tab:scale} are consistent with the expected complexity bounds of Theorem~\ref{thm:complexity} across three orders of magnitude using five isolated fresh Python subprocesses per scale, reporting median and interquartile range (IQR) for latency and OS process Resident Set Size (\texttt{VmRSS} from \texttt{/proc/self/status}) before invalidation relative to an empty-engine baseline ($\approx 33.4$\,MB): median lookup stays flat at \textbf{0.055--0.061\,ms} (IQR $\le 0.0061$\,ms), median selective invalidation stays flat at \textbf{0.045--0.052\,ms} (IQR $\le 0.0063$\,ms), and median process RSS delta scales linearly at \textbf{1.56--1.72\,KiB/entry} (\textbf{159.45\,MB} median delta, IQR 0.00\,MB at 100,000 entries).
+
+\begin{table}[!htbp]
+\centering
+\caption{Isolated-subprocess scalability stress test from 100 to 100,000 cached entries (5 fresh subprocesses per scale; median [IQR]), consistent with the expected complexity bounds of Theorem~\ref{thm:complexity} and linear OS process RSS delta (measured prior to invalidation against an empty-engine baseline of $\approx 33.4$\,MB).}
+\label{tab:scale}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r r r r r}
+\toprule
+\textbf{Cached Entries ($N$)} & \textbf{Lookup ms (IQR)} & \textbf{Invalidation ms (IQR)} & \textbf{RSS Delta MB (IQR)} & \textbf{KiB / Entry (IQR)} \\
+\midrule
+100 & 0.0549 (0.0042) & 0.0449 (0.0021) & 0.17 (0.00) & 1.72 (0.04) \\
+1,000 & 0.0548 (0.0017) & 0.0455 (0.0059) & 1.57 (0.01) & 1.60 (0.01) \\
+10,000 & 0.0571 (0.0061) & 0.0464 (0.0022) & 15.25 (0.00) & 1.56 (0.00) \\
+100,000 & 0.0606 (0.0027) & 0.0515 (0.0063) & 159.45 (0.00) & 1.63 (0.00) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig4_scalability_100k.png}
+  \caption{Isolated-subprocess scalability stress test from $N=100$ to $N=100{,}000$ entries (5 runs per scale, median $\pm$ IQR/2): (a) flat sub-millisecond cache lookup ($O(1)$ hash probe) and selective invalidation ($O(d + k_{\mathrm{ev}})$) latency, and (b) linear OS process RSS delta ($\approx 1.63$\,KiB/entry at $N=100{,}000$)}
+  \label{fig:scale}
+\end{figure}
+
+\subsection{Live Closed-Loop LLM Evaluation (450 Runs Across Two Model Tiers)}
+\label{sec:live_eval}
+To verify DepCache-MCP under genuine closed-loop agent decision-making rather than scripted traces, we executed \textbf{450 live LLM runs} (225 per model: 3 domains $\times$ 5 tasks $\times$ 5 strategies $\times$ 3 repetitions, \texttt{temperature=0.0}, 0 API/runtime errors) using \texttt{bench/runner\_live.py} with independent disk and SQLite end-state graders across two contrasting model tiers: a cloud 120B-total/12B-active reasoning MoE (\texttt{nvidia/nemotron-3.5-super-vl-120b-a12b} via NVIDIA NIM) and a local 3B edge model (\texttt{qwen2.5:3b} via Ollama on an RTX 3050 laptop). Table~\ref{tab:live} summarizes the per-strategy results.
+
+\begin{table}[!htbp]
+\centering
+\caption{Closed-loop live LLM evaluation across 450 runs (225 per model: 3 domains $\times$ 5 tasks $\times$ 5 strategies $\times$ 3 repetitions; 0 API/runtime errors). End-state pass checks independent disk/database state; Task pass requires both end-state verification and expected answer marker.}
+\label{tab:live}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r r r r r r r}
+\toprule
+\textbf{Model} & \textbf{Strategy} & \textbf{Task\%} & \textbf{EndSt\%} & \textbf{Hit\%} & \textbf{Stale\%} & \textbf{Tool (ms)} & \textbf{Wall (ms)} & \textbf{Tokens} \\
+\midrule
+Nemotron-3.5 & No-Cache & 100.0\% & 100.0\% & 0.0\% & 0.00\% & 389.40 & 9,963.1 & 5,308.0 \\
+Super-VL & Naive-TTL (30\,s) & 88.9\% & 97.8\% & 43.6\% & 29.35\% & 334.80 & 19,425.2 & 13,825.1 \\
+(Cloud MoE) & Flush-All & 100.0\% & 100.0\% & 0.0\% & 0.00\% & 393.46 & 11,281.2 & 5,298.0 \\
+ & \textbf{DepCache} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{12.9\%} & \textbf{0.00\%} & \textbf{329.14} & \textbf{10,120.9} & \textbf{5,404.8} \\
+ & \textbf{DepCache-Adp} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{12.1\%} & \textbf{0.00\%} & \textbf{325.73} & \textbf{10,393.4} & \textbf{5,339.3} \\
+\midrule
+Qwen2.5-3B & No-Cache & 100.0\% & 100.0\% & 0.0\% & 0.00\% & 426.53 & 5,489.2 & 2,006.7 \\
+(Local Edge) & Naive-TTL (30\,s) & 88.9\% & 95.6\% & 43.6\% & 23.35\% & 409.26 & 6,946.7 & 2,922.0 \\
+ & Flush-All & 88.9\% & 95.6\% & 15.7\% & 0.00\% & 436.09 & 7,468.2 & 2,729.5 \\
+ & \textbf{DepCache} & \textbf{88.9\%} & \textbf{95.6\%} & \textbf{22.2\%} & \textbf{0.00\%} & \textbf{385.12} & \textbf{6,566.8} & \textbf{2,445.5} \\
+ & \textbf{DepCache-Adp} & \textbf{88.9\%} & \textbf{95.6\%} & \textbf{19.8\%} & \textbf{0.00\%} & \textbf{374.20} & \textbf{6,632.7} & \textbf{2,445.5} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Stale-Read Retry Amplification.} Live closed-loop execution reveals a failure mode invisible in static replay: on Nemotron-3.5-Super-VL, \texttt{Naive-TTL} incurs \textbf{29.35\% stale reads} (36.84\% FS, 24.32\% SQLite, 22.73\% REST). When the reasoning model observes stale pre-write values on its verification read, it assumes its write failed and enters a retry loop---inflating mean turns from \textbf{4.20 to 7.58} (+80.5\%), tool calls from \textbf{5.07 to 9.04} (+78.3\%), mean tokens by \textbf{2.60$\times$} (5,308 $\rightarrow$ 13,825), and wall-clock time by \textbf{1.95$\times$} (9.96\,s $\rightarrow$ 19.43\,s), while still dropping task pass rate to 88.9\%. Both \texttt{DepCache} and \texttt{DepCache-Adaptive} eliminate this spiral completely (\textbf{0.00\% stale reads}, \textbf{100.0\% task and end-state pass}, 4.27/4.22 turns), saving \textbf{47.9\% wall time} and \textbf{60.9\% tokens} relative to \texttt{Naive-TTL} while cutting mean tool latency by \textbf{15.5--16.4\%} vs.\ \texttt{No-Cache} (including \textbf{$-$15.9\%} on REST: 1,124.22 $\rightarrow$ 945.74\,ms) where \texttt{Flush-All} collapses to 0.0\% hits.
+
+\textbf{Edge-Model Variance \& Tool Savings.} On local \texttt{qwen2.5:3b}, \texttt{DepCache} and \texttt{DepCache-Adaptive} likewise maintain \textbf{0.00\% stale reads} (vs.\ 23.35\% for \texttt{Naive-TTL}, which inflates tokens by +45.6\% and wall time by +26.6\%), lift hit rate to \textbf{22.2\% / 19.8\%} (vs.\ 15.7\% for \texttt{Flush-All}), and reduce mean tool latency by \textbf{9.7--12.3\%} (426.53 $\rightarrow$ 385.12 / 374.20\,ms; REST $-$11.2\% from 1,244.12 to 1,104.64\,ms). Notably, \texttt{DepCache-Adaptive} achieves the lowest mean tool latency on both models (and cuts local FS tool time from 39.31\,ms under static \texttt{DepCache} to 7.62\,ms). Inspecting the 5 of 45 failed \texttt{qwen2.5:3b} runs under \texttt{DepCache}/\texttt{DepCache-Adaptive} confirms \textbf{zero stale reads} in all 5 cases: 3 runs (\texttt{live\_rest\_03}, reps 1--3) passed the independent database end-state grader and only omitted the exact expected marker substring in prose, while 2 runs (\texttt{live\_fs\_01} and \texttt{live\_fs\_04}, rep 1) had incomplete edits from the 3B model. Because LLM inference dominates end-to-end wall time ($\approx 5$--10\,s vs.\ $\approx 0.3$--0.4\,s tool time), tool caching primarily delivers sub-second tool savings and prevents stale-read retry spirals.
+
+\subsection{Third-Party MCP Server Validation}
+\label{sec:thirdparty}
+To verify that our classifier and URI extractor generalize beyond our own benchmark servers, we validated \texttt{StdioMCPProxy} over real \texttt{stdio} pipes against two unmodified third-party MCP servers: the official \texttt{@modelcontextprotocol/server-filesystem} (v2.4.3, 16 tools) operating on a shallow clone of a public Python repository (\texttt{encode/httpx}), and \texttt{mcp-server-sqlite} (v0.1.0, 6 tools) operating on a multi-table Chinook-style SQLite database (Table~\ref{tab:thirdparty}).
+
+\begin{table}[!htbp]
+\centering
+\caption{End-to-end \texttt{StdioMCPProxy} validation against unmodified third-party MCP servers across all five caching strategies (read $\rightarrow$ hit $\rightarrow$ mutate $\rightarrow$ post-write verification + unrelated-read preservation workflow).}
+\label{tab:thirdparty}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r r c r}
+\toprule
+\textbf{Third-Party MCP Server} & \textbf{Strategy} & \textbf{Hit\%} & \textbf{Stale\%} & \textbf{Unrel.\ Hit?} & \textbf{Latency (ms)} \\
+\midrule
+\texttt{@modelcontextprotocol/} & No-Cache & 0.0\% & 0.0\% & No & 33.40 \\
+\texttt{server-filesystem} v2.4.3 & Naive-TTL (30\,s) & 66.7\% & 25.0\% & Yes & 42.21 \\
+(zero-config, 16 tools, & Flush-All & 33.3\% & 0.0\% & No & 34.73 \\
+real \texttt{encode/httpx} repo) & \textbf{DepCache} & \textbf{44.4\%} & \textbf{0.0\%} & \textbf{Yes} & \textbf{30.03} \\
+ & \textbf{DepCache-Adaptive} & \textbf{44.4\%} & \textbf{0.0\%} & \textbf{Yes} & \textbf{33.70} \\
+\midrule
+\texttt{mcp-server-sqlite} v0.1.0 & DepCache (zero-config) & 33.3\% & 0.0\% & No$^\dagger$ & 25.95 \\
+(6 tools, Chinook DB; & No-Cache & 0.0\% & 0.0\% & No & 23.18 \\
+configured \texttt{sql\_tools}) & Naive-TTL (30\,s) & 66.7\% & 25.0\% & Yes & 16.60 \\
+ & Flush-All & 33.3\% & 0.0\% & No & 20.08 \\
+ & \textbf{DepCache (sql\_tools)} & \textbf{44.4\%} & \textbf{0.0\%} & \textbf{Yes} & \textbf{19.77} \\
+ & \textbf{DepCache-Adp (sql\_tools)} & \textbf{44.4\%} & \textbf{0.0\%} & \textbf{Yes} & \textbf{18.45} \\
+\bottomrule
+\end{tabular*}
+\vspace{2pt}
+\raggedright\scriptsize $^\dagger$Zero-config \texttt{mcp-server-sqlite} passes SQL via the ambiguous \texttt{"query"} key on tools named \texttt{read\_query}/\texttt{write\_query}/\texttt{create\_table}; DepCache-MCP fails safe (\texttt{is\_global=true}, 0.0\% stale). Passing \texttt{sql\_tools=\{"read\_query","write\_query","create\_table"\}} extracts exact \texttt{sql://} and \texttt{\_\_schema\_\_} URIs and unlocks selective invalidation.
+\end{table}
+
+On \texttt{@modelcontextprotocol/server-filesystem} v2.4.3, DepCache-MCP required \textbf{zero configuration}: all 16 tools classified accurately, \texttt{read\_file}/\texttt{read\_text\_file}/\texttt{write\_file}/\texttt{edit\_file}/\texttt{list\_directory} extracted exact \texttt{fs://} URIs, and \texttt{DepCache} achieved \textbf{44.4\% hit rate}, \textbf{0.0\% stale reads}, preserved unrelated file hits, and reduced latency by \textbf{10.1\%} (30.03 vs.\ 33.40\,ms), whereas \texttt{Naive-TTL} suffered 25.0\% stale reads. On \texttt{mcp-server-sqlite} v0.1.0, our audit uncovered a practical schema-naming edge case: its tools (\texttt{read\_query}, \texttt{write\_query}, \texttt{create\_table}) pass SQL under the generic \texttt{"query"} key without a \texttt{"sql"} token in the tool name. Zero-config DepCache-MCP \textbf{failed safe} (\texttt{is\_global=true}, preserving \textbf{0.0\% stale reads} at 33.3\% hits), and configuring \texttt{ResourceURIExtractor(sql\_tools=\{"read\_query", "write\_query", "create\_table"\})} immediately unlocked exact \texttt{sql://} and \texttt{\_\_schema\_\_} extraction, lifting hit rate to \textbf{44.4\%}, preserving unrelated table hits, and cutting latency by \textbf{14.7--20.4\%} (19.77 / 18.45 vs.\ 23.18\,ms) with \textbf{0.0\% stale reads}.
+
+\section{Discussion, Limitations, and Threats to Validity}
+\label{sec:limitations}
+
+We highlight six concrete boundary conditions and threats to validity:
+\begin{enumerate}
+  \item \textbf{Out-of-Band External Mutations:} As a transport-layer proxy, DepCache-MCP observes only mutations routed through it. External edits bypassing MCP cannot trigger proxy invalidation; production deployments should pair DepCache-MCP with a safety-net TTL or MCP resource-update notifications.
+  \item \textbf{Opaque Shell Tools:} Arbitrary shell tools (\texttt{bash}, \texttt{run\_command}) default conservatively to \texttt{MUTATE\_GLOBAL}, preserving 0\% stale reads at the cost of degrading toward \texttt{Flush-All} hit rates until OS-level hooks (\texttt{inotify}/\texttt{fanotify}) are integrated.
+  \item \textbf{Workload Horizon \& Simulated REST Transport:} Our 60-task replay suite provides exact paired statistical comparisons, and Sections~\ref{sec:live_eval}--\ref{sec:thirdparty} add 450 closed-loop live LLM runs across two model tiers plus validation on two unmodified third-party MCP servers. Longer multi-hour software-engineering benchmarks (e.g., full SWE-bench trajectories) and live WAN HTTP/GitHub MCP servers with real network jitter remain valuable future evaluations.
+  \item \textbf{Sequential Interleaved vs.\ Overlapping Multi-Agent Traces:} The 15 two-agent benchmark traces execute interleaved Agent~A/B turns sequentially; overlapping concurrent read--write races are validated separately in our \texttt{asyncio} concurrency unit tests.
+  \item \textbf{Pinned MCP Revision, Fixed Schemas \& Indirect Resource Effects:} The implementation deliberately targets MCP revision \texttt{2025-03-26} (forwarding \texttt{initialize} and \texttt{Mcp-Session-Id}) over client-originated \texttt{tools/call} paths; newer stateless revisions (such as \texttt{2026-07-28}), server-initiated \texttt{tools/list\_changed} refreshes (tool schemas are assumed fixed per session), and Streamable HTTP session-expiry recovery are outside scope. Likewise, the formal coherence guarantee is scoped to direct-table SQL statements and canonical path-based filesystem operations, excluding indirect database side effects (SQL views, triggers, foreign-key cascades, and side-effectful UDFs) and filesystem hard-link inode aliasing.
+  \item \textbf{Single-Process Scope \& Principal-Isolation Assumption:} Multi-replica cloud deployments would require backing the epoch map and dependency index with a shared store (e.g., Redis Lua atomic scripts). In addition, because \texttt{principal\_id} is optional and defaults to \texttt{"default"}, multi-user deployments must enforce stable authenticated identity injection at trusted upstream middleware so missing identities cannot share cached entries.
+\end{enumerate}
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We presented \textbf{DepCache-MCP}, a transparent JSON-RPC 2.0 caching proxy that enforces mutation-aware completed-write Read-After-Write coherence for Model Context Protocol agents. By uniting conservative three-tier classification, canonical Resource-URI extraction with schema and wildcard-global dependency tracking, locked before-and-after per-URI epoch versioning, and zero-LLM overhead/churn-aware admission, DepCache-MCP achieves 45.5\% read hit rate, 0.00\% stale reads, 100.0\% embedded replay assertion pass rate, and +40.99\% pooled latency reduction (+41.12\% latency-injected REST, +24.79\% \texttt{stdio} SQLite, break-even $-$1.96\% \texttt{stdio} Filesystem; +54.93\% two-agent) while scaling flatly to 100,000 entries. Across 450 live closed-loop LLM runs (Nemotron-3.5-Super-VL and Qwen2.5-3B) and unmodified third-party \texttt{@modelcontextprotocol/server-filesystem} and \texttt{mcp-server-sqlite} servers, DepCache-MCP sustains 0.00\% stale reads, cuts tool latency by 9.7--20.4\%, and prevents \texttt{Naive-TTL}'s stale-read retry spiral (2.60$\times$ tokens, 1.95$\times$ wall time). Future work will integrate OS-level \texttt{inotify} hooks for opaque shell tools, evaluate long-horizon WAN MCP deployments, and extend epoch tracking to distributed multi-node proxies.
+
+\section*{Statements and Declarations}
+\small
+\noindent\textbf{Competing Interests.} The authors declare that they have no competing financial or non-financial interests.\\
+\textbf{Ethics Approval.} Not applicable; this study involves software system benchmarking with no human or animal subjects.\\
+\textbf{Funding and Acknowledgements.} Funding and acknowledgement statements appear on the separate Title Page in accordance with double-blind peer review policy.\\
+\textbf{Data and Code Availability.} All source code, 89 automated unit/integration/raw-JSONL audit tests (95\% line coverage), the deterministic 60-task replay suite, frozen JSONL/JSON experimental logs, figure/verification scripts, and the live LLM evaluation harness (\texttt{bench/runner\_live.py}) are provided in the accompanying anonymized supplementary artifact archive.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
